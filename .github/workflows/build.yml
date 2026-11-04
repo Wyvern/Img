@@ -12,6 +12,8 @@ env:
   RUSTC_WRAPPER: "sccache"
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   IMAGE: ghcr.io/${{ github.repository }}
+  OPENBSD: "8.0"
+  NETBSD: "11.1"
 
 jobs:
   Android:
@@ -527,10 +529,6 @@ jobs:
       contents: write
       packages: write
 
-    env:
-      NETBSD_VERSION: "11.0"
-      OPENBSD_VERSION: "8.0"
-
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -604,8 +602,6 @@ jobs:
 
     env:
       FREEBSD: "15.1"
-      OPENBSD: "8.0"
-      NETBSD: "11.0"
       DFLY: "6.4.2"
 
     permissions:
