@@ -12,8 +12,6 @@ env:
   RUSTC_WRAPPER: "sccache"
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   IMAGE: ghcr.io/${{ github.repository }}
-  OPENBSD: "8.0"
-  NETBSD: "11.1"
 
 jobs:
   Android:
@@ -602,6 +600,8 @@ jobs:
 
     env:
       FREEBSD: "15.1"
+      OPENBSD: "8.0"
+      NETBSD: "11.1"
       DFLY: "6.4.2"
 
     permissions:
