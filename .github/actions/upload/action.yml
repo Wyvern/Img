@@ -1,5 +1,5 @@
 name: Upload binaries to a GitHub release
-description: Rename and upload cross-compiled binaries to the Nightly release
+description: Rename and upload cross-compiled binaries to the Stable release
 
 inputs:
   targets:
@@ -12,7 +12,7 @@ inputs:
   tag:
     description: Tag name the binary upload to
     required: false
-    default: Nightly
+    default: Stable
 
 runs:
   using: composite
