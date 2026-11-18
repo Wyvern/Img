@@ -871,11 +871,11 @@ jobs:
             targets: |
               i586-unknown-linux-musl x86-linux-musl
               i686-unknown-linux-musl x86-linux-musl
-              armv5te-unknown-linux-musleabi arm-linux-musleabi
-              arm-unknown-linux-musleabi arm-linux-musleabi
-              arm-unknown-linux-musleabihf arm-linux-musleabihf
-              armv7-unknown-linux-musleabi arm-linux-musleabi
-              armv7-unknown-linux-musleabihf arm-linux-musleabihf
+              armv5te-unknown-linux-musleabi arm-linux-muslsf
+              arm-unknown-linux-musleabi arm-linux-muslsf
+              arm-unknown-linux-musleabihf arm-linux-musl
+              armv7-unknown-linux-musleabi arm-linux-muslsf
+              armv7-unknown-linux-musleabihf arm-linux-musl
 
         - name: Build Release
           env:
