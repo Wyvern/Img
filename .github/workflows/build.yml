@@ -369,7 +369,7 @@ jobs:
     runs-on: xcode-27
 
     env:
-      mingw: "20261006"
+      mingw: "20261117"
 
     permissions:
       contents: write
