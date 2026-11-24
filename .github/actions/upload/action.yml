@@ -64,7 +64,7 @@ runs:
       run: |
         bin=${{ steps.package.outputs.pkg }}
         if [[ -d ./target ]]; then
-          find ./target -type f \( -iname "$bin" -o -iname "$bin.*" \) ! -iname "$bin.d" -exec ls -hl {} + | perl -pe 's{(target/)([^/]*)(/src/)}{$1 . "\e[1;32m" . $2 . "\e[0m" . $3}ge; s{(\Q'"$bin"'\E[^\s]*)}{"\e[1;93m$1\e[0m"}ge' || true
+          find ./target -type f \( -iname "$bin" -o -iname "$bin.*" \) ! -iname "$bin.d" -exec ls -hl {} + | perl -pe 's{(target/)([^/]*)(/lto/)}{$1 . "\e[1;32m" . $2 . "\e[0m" . $3}ge; s{(\Q'"$bin"'\E[^\s]*)}{"\e[1;93m$1\e[0m"}ge' || true
         fi
 
     - uses: actions/upload-artifact@v7
@@ -162,20 +162,20 @@ runs:
           echo -e "\033[32m::Uploading:: \033[93m $name \033[0m"
 
           if [[ "$os" == "windows" ]]; then
-            mv target/$target/src/{$bin.exe,$name.exe} || true
-            gh release upload $tag "target/$target/src/$name.exe" --clobber || true
+            mv target/$target/lto/{$bin.exe,$name.exe} || true
+            gh release upload $tag "target/$target/lto/$name.exe" --clobber || true
           elif [[ "$os" == "uefi" ]]; then
-            mv target/$target/src/{$bin.efi,$name.efi} || true
-            gh release upload $tag "target/$target/src/$name.efi" --clobber || true
+            mv target/$target/lto/{$bin.efi,$name.efi} || true
+            gh release upload $tag "target/$target/lto/$name.efi" --clobber || true
           elif [[ "$os" == "emscripten" ]]; then
-            tar -cJf $(cap $arch)-emscripten.tar.xz -C target/$target/src $bin.wasm $bin.js || true
+            tar -cJf $(cap $arch)-emscripten.tar.xz -C target/$target/lto $bin.wasm $bin.js || true
             gh release upload $tag $(cap $arch)-emscripten.tar.xz --clobber || true
           elif [[ "$target" == wasm* ]]; then
-            mv target/$target/src/{$bin.wasm,$name.wasm} || true
-            gh release upload $tag "target/$target/src/$name.wasm" --clobber || true
+            mv target/$target/lto/{$bin.wasm,$name.wasm} || true
+            gh release upload $tag "target/$target/lto/$name.wasm" --clobber || true
           else
-            mv target/$target/src/{$bin,$name} || true
-            gh release upload $tag "target/$target/src/$name" --clobber || true
+            mv target/$target/lto/{$bin,$name} || true
+            gh release upload $tag "target/$target/lto/$name" --clobber || true
           fi
         done <<< "$TARGETS"
 
