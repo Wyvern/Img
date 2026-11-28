@@ -179,12 +179,12 @@ runs:
             gh release upload $tag "target/$target/src/$name.wasm" --clobber || true
           elif [[ "$os" == "vxworks" ]]; then
               if [[ "$arch" == "x86_64" ]]; then
-                  path="target/$target-$dir/$target/src"
+                  mv target/$target-$dir/$target/src/{$bin.vxe,$name-$dir.vxe} || true
+                  gh release upload $tag "target/$target-$dir/$target/src/$name-$dir.vxe" --clobber || true
               else
-                  path="target/$target/src"
+                  mv target/$target/src/{$bin.vxe,$name.vxe} || true
+                  gh release upload $tag "target/$target/src/$name.vxe" --clobber || true
               fi
-              mv $path/{$bin.vxe,$name.vxe} || true
-              gh release upload $tag "$path/$name.vxe" --clobber || true
           else
             mv target/$target/src/{$bin,$name} || true
             gh release upload $tag "target/$target/src/$name" --clobber || true
