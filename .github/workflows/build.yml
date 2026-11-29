@@ -44,7 +44,8 @@ jobs:
             targets: |
 
         - run: |
-            sleep 5 & echo $! > /tmp/sleep.pid
+            sleep 5 &
+            echo $! > /tmp/sleep.pid
 
         - name: Build Release
           env:
