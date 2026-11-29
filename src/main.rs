@@ -127,7 +127,8 @@ fn main() {
         }
     }
     let urls = args.urls.into_iter().collect::<collections::HashSet<_>>();
-    for u in urls {
+    use rayon::prelude::*;
+    urls.into_par_iter().for_each(|u| {
         let mut _next_page = parse(&u);
         #[cfg(not(test))]
         {
@@ -135,7 +136,7 @@ fn main() {
                 _next_page = parse(&_next_page);
             }
         }
-    }
+    });
 }
 
 ///Get `scheme` and `host` info from valid url string

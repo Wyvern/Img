@@ -3,6 +3,10 @@ name = "img"
 version = "1.0.0"
 edition = "2024"
 
+[package.metadata.vita]
+title_id = "IMG000001"
+title_name = "Img"
+
 [features]
 default = []
 color = []
@@ -23,6 +27,7 @@ cbor4ii = { version = "*", features = ["serde1", "use_std"] }
 dom_query = { version = "*", default-features = false }
 fastrand = "*"
 percent-encoding = "*"
+rayon = "*"
 serde_json = "*"
 
 [dev-dependencies]
@@ -50,7 +55,3 @@ hermit = { git = "https://github.com/hermit-os/hermit-rs.git", branch = "main" }
 
 [target.'cfg(target_os = "vexos")'.dependencies]
 vex-sdk-jumptable = "*"
-
-[package.metadata.vita]
-title_id = "IMG000001"
-title_name = "Img"
