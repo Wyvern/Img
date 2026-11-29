@@ -10,17 +10,21 @@ targets_from_env() {
 }
 
 waitfor() {
-  { set +x; } &>/dev/null
-  local file ready
+  set +x
+  local file ready start=$SECONDS
   while :; do
     ready=1
     for file in "$@"; do
       [[ -f "$file" ]] || { ready=0; break; }
     done
     (( ready )) && break
+    (( SECONDS - start >= 180 )) && {
+          echo "Timeout waiting for: $*" >&2
+          exit 1
+        }
     sleep 1
   done
-  { set -x; } &>/dev/null
+  set -x
 }
 
 cr()
