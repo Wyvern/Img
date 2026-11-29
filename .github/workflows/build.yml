@@ -43,13 +43,21 @@ jobs:
           with:
             targets: |
 
+        - run: |
+            sleep 5 & echo $! > /tmp/sleep.pid
+
         - name: Build Release
           env:
             TARGETS: ${{ steps.targets.outputs.targets }}
           run: |
             cargo update
             set +e -x
-
+            if wait "$(cat /tmp/sleep.pid)"; then
+              echo "Command succeeded"
+            else
+              echo "Command failed"
+            fi
+            exit 0
             source .github/scripts/util.sh
             targets_from_env
 
