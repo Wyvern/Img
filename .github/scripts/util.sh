@@ -10,7 +10,7 @@ targets_from_env() {
 }
 
 waitfor() {
-  {set +x;} &>/dev/null
+  { set +x; } &>/dev/null
   local file ready start=$SECONDS
   while :; do
     ready=1
@@ -24,7 +24,7 @@ waitfor() {
         }
     sleep 1
   done
-  set -x
+  { set -x; } &>/dev/null
 }
 
 cr()
