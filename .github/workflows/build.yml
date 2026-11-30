@@ -2232,8 +2232,8 @@ jobs:
             aarch64-unknown-linux-musl aarch64-linux-musl
             mips64-unknown-linux-muslabi64 mips64-linux-musl
             mips64el-unknown-linux-muslabi64 mips64el-linux-musl
-            mipsisa64r6-unknown-linux-musl.json	mips64-linux-musl
-            mipsisa64r6el-unknown-linux-musl.json	mips64el-linux-musl
+            # mipsisa64r6-unknown-linux-musl.json	mips64-linux-musl
+            # mipsisa64r6el-unknown-linux-musl.json	mips64el-linux-musl
 
       - name: Build Release
         env:
@@ -2290,8 +2290,8 @@ jobs:
               armv7-unknown-linux-musleabihf arm-linux-musl
               mipsel-unknown-linux-musl mipsel-linux-muslsf
               mips-unknown-linux-musl mips-linux-muslsf
-              mipsisa32r6-unknown-linux-musl.json	mips-linux-muslsf
-              mipsisa32r6el-unknown-linux-musl.json	mipsel-linux-muslsf
+              # mipsisa32r6-unknown-linux-musl.json	mips-linux-muslsf
+              # mipsisa32r6el-unknown-linux-musl.json	mipsel-linux-muslsf
 
         - name: Build Release
           env:
