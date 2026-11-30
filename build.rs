@@ -13,7 +13,7 @@ fn main() {
     let target_family = std::env::var("CARGO_CFG_TARGET_FAMILY");
 
     if matches!(target_env.as_deref(), Ok("musl")) {
-        println!("cargo::rustc-link-lib=m");
+        // println!("cargo::rustc-link-lib=m");
     }
 
     println!("cargo::rustc-check-cfg=cfg(embedded_unix)");
