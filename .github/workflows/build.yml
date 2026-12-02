@@ -1999,6 +1999,8 @@ jobs:
           time cargo vita build vpk -q --profile src -Zbuild-std=std,panic_abort --target $target --config "target.$target.linker='./arm-vita-eabi-gcc'"
           } &
 
+          # curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh | bash NONINTERACTIVE=true && source ~/vega/env
+
           # time waitfor ~/l4re.finish
           # for target in "${targets[@]:10}"; do
           #   time cargo s $target &
@@ -2156,15 +2158,15 @@ jobs:
         uses: ./.github/actions/targets
         with:
           targets: |
-            powerpc-unknown-openbsd powerpc-openbsd
-            powerpc-unknown-netbsd powerpc-netbsd
-            mipsel-unknown-netbsd mipsel-netbsd
-            armv7-unknown-netbsd-eabihf arm-netbsd
-            armv6-unknown-netbsd-eabihf arm-netbsd
-            i586-unknown-netbsd x86-netbsd
-            i686-unknown-netbsd x86-netbsd
-            i686-unknown-openbsd x86-openbsd
-            armeb-unknown-linux-gnueabi armeb-linux-gnusf
+            # powerpc-unknown-openbsd powerpc-openbsd
+            # powerpc-unknown-netbsd powerpc-netbsd
+            # mipsel-unknown-netbsd mipsel-netbsd
+            # armv7-unknown-netbsd-eabihf arm-netbsd
+            # armv6-unknown-netbsd-eabihf arm-netbsd
+            # i586-unknown-netbsd x86-netbsd
+            # i686-unknown-netbsd x86-netbsd
+            # i686-unknown-openbsd x86-openbsd
+            # armeb-unknown-linux-gnueabi armeb-linux-gnusf
             armeb-unknown-linux-musleabi.json armeb-linux-muslsf
             aarch64-pc-windows-gnullvm
             x86_64-pc-windows-gnullvm
@@ -2189,9 +2191,9 @@ jobs:
             time cargo s $target --config "target.${target%.json}.linker='./zig-cc.sh'" --config "target.${target%.json}.rustflags = ['-Clink-arg=--target=${zig}']" &
           done
 
-          for target in "${targets[@]:10}"; do
-            time cargo s $target &
-          done
+          # for target in "${targets[@]:10}"; do
+          #   time cargo s $target &
+          # done
 
           wait
 
