@@ -88,7 +88,10 @@ jobs:
               for target in "${targets[@]}"; do
                 arch="${target%%-*}"
                 sysroot=$(vega native toolchain "$arch")
+                find "$sysroot" -type f -name 'libunwind*' -print
+                exit
                 time cargo s "$target" --config "target.$target.rustflags=['-Clink-arg=--sysroot=${sysroot}']"
+                exit
               done
             }
             exit
