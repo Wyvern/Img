@@ -197,23 +197,23 @@ jobs:
           source .github/scripts/util.sh
           targets_from_env
 
-          # for target in "${targets[@]:0:3}"; do
-          #   time cargo s $target &
-          # done
+          for target in "${targets[@]:0:3}"; do
+            time cargo s $target &
+          done
 
-          # {
-          #   time waitfor ~/ndk.finish
-          #   for target in "${targets[@]:3:7}"; do
-          #     time cargo s $target &
-          #   done
-          #   wait
-          # } &
+          {
+            time waitfor ~/ndk.finish
+            for target in "${targets[@]:3:7}"; do
+              time cargo s $target &
+            done
+            wait
+          } &
 
           {
               time waitfor ~/vega.finish
+              set +x
               source ~/vega/env
               for target in "${targets[@]:10:3}"; do
-                set +x
                 arch="${target%%-*}"
                 sysroot=$(vega native toolchain "$arch")
                 case "$arch" in
@@ -226,8 +226,10 @@ jobs:
                 unwind_dir=$(dirname "$unwind")
                 set -x
                 time cargo s "$target" --config "target.$target.rustflags=['-Clink-arg=--sysroot=${sysroot}','-L${unwind_dir}']" &
+                set +x
               done
               wait
+              set -x
             } &
 
             wait
