@@ -1919,6 +1919,19 @@ jobs:
               push_docker wrsdk "${IMAGE}:vxworks" vxworks
             fi
 
+      - name: Cache Vega SDK
+        run: |
+            IMAGE="${IMAGE,,}"
+            source .github/scripts/util.sh
+
+            if digest=$(oras manifest fetch --format go-template --template '{{ (index .content.layers 0).digest }}' "${IMAGE}:vega"); then
+              mkdir ~/vega && oras blob fetch --output=- "${IMAGE}@${digest}" | tar --zstd -xf - -C ~/vega && touch ~/vega.finish &
+            else
+              curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash
+              touch ~/vega.finish
+              push_docker ~/vega "${IMAGE}:vega" vega
+            fi
+
       - name: Toolchain Setup
         uses: ./.github/actions/toolchain
 
@@ -1950,12 +1963,25 @@ jobs:
           cargo update
           set +e -x
 
-          curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash && source ~/vega/env
-          cargo s aarch64-vega-linux-gnu
-          exit
-
           source .github/scripts/util.sh
           targets_from_env
+
+          {
+            time waitfor ~/vega.finish
+            source ~/vega/env
+            for target in "${targets[@]:10:3}"; do
+              arch="${target%%-*}"
+              abi=android
+              [[ "$target" == *gnueabihf ]] && abi=androideabi
+
+              linker="$arch-linux-$abi"33-clang
+
+              time cargo s "$target" \
+                --config "target.$target.linker=\"${KEPLER_SDK_PATH}/workspace/env/Vodka-1.2/runtime/bin/$linker\""
+              break
+            done
+          }
+          exit
 
           {
             time waitfor ~/uclibc.finish
@@ -2007,7 +2033,7 @@ jobs:
           } &
 
           # time waitfor ~/l4re.finish
-          # for target in "${targets[@]:10}"; do
+          # for target in "${targets[@]:13}"; do
           #   time cargo s $target &
           # done
 
