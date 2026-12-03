@@ -77,7 +77,7 @@ push_docker() (
 
   # Pass 1: calculate the compressed archive size and digest.
   metadata=$(
-    sudo tar --zstd -C "$dir" -cf - . |
+    sudo tar --zstd --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner -C "$dir" -cf - . |
       python3 -c '
 import hashlib
 import sys
@@ -116,7 +116,7 @@ print(size, "sha256:" + h.hexdigest())
 
   # Pass 2: stream the archive directly to the registry.
   # ORAS verifies the content against the supplied digest.
-  sudo tar --zstd -C "$dir" -cf - . |
+  sudo tar --zstd --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner -C "$dir" -cf - . |
     oras blob push \
       --size "$size" \
       "${repo}@${digest}" - || return 1
