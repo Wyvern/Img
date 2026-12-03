@@ -27,6 +27,10 @@ jobs:
         - name: Checkout
           uses: actions/checkout@v7
 
+        - name: Ubuntu apt update and install
+          run: |
+            sudo apt install gcc-x86-64-linux-gnu gcc-aarch64-linux-gnu gcc-arm-linux-gnueabihf -qy >/dev/null && touch ~/apt.finish &
+
         - name: GHCR Setup
           uses: ./.github/actions/ghcr
           with:
