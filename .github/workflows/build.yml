@@ -27,10 +27,6 @@ jobs:
         - name: Checkout
           uses: actions/checkout@v7
 
-        - name: Ubuntu apt update and install
-          run: |
-            sudo apt install gcc-aarch64-linux-gnu gcc-arm-linux-gnueabihf -qy >/dev/null && touch ~/apt.finish &
-
         - name: GHCR Setup
           uses: ./.github/actions/ghcr
           with:
@@ -41,30 +37,11 @@ jobs:
           # with:
           #   zig: true
 
-        - name: Cache Vega
-          if: false
-          run: |
-              IMAGE="${IMAGE,,}"
-              source .github/scripts/util.sh
-
-              if digest=$(oras manifest fetch --format go-template --template '{{ (index .content.layers 0).digest }}' "${IMAGE}:vega"); then
-                mkdir ~/vega && oras blob fetch --output=- "${IMAGE}@${digest}" | tar --zstd -xf - -C ~/vega && touch ~/vega.finish &
-              else
-                curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash &>/dev/null
-                touch ~/vega.finish
-                mkdir -p ~/vega/telemetry
-                printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
-                push_docker ~/vega "${IMAGE}:vega" vega
-              fi
-
         - name: Set targets
           id: targets
           uses: ./.github/actions/targets
           with:
             targets: |
-              aarch64-vega-linux-gnu
-              armv7-vega-linux-gnueabihf
-              x86_64-vega-linux-gnu
 
         - name: Build Release
           env:
@@ -76,38 +53,6 @@ jobs:
             source .github/scripts/util.sh
             targets_from_env
 
-            {
-              # time waitfor ~/vega.finish
-              set +x
-              curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash >/dev/null
-              mkdir -p ~/vega/telemetry
-              printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
-              source ~/vega/env
-              set -x
-
-              for target in "${targets[@]}"; do
-                arch="${target%%-*}"
-                sysroot=$(vega native toolchain "$arch")
-                case "$arch" in
-                    aarch64) runtime_arch=Aarch64; lib_arch=aarch64 ;;
-                    armv7)   runtime_arch=Armv7;   lib_arch=arm ;;
-                    x86_64)  runtime_arch=X86_64;  lib_arch=x86_64 ;;
-                    *) echo "Unsupported Vega architecture: $arch" >&2; exit 1 ;;
-                esac
-
-                unwind=$(find "$KEPLER_SDK_PATH/packages/VodkaClangRuntimes${runtime_arch}" \
-                  -type f -path "*/lib/linux/$lib_arch/libunwind.a" -print -quit)
-
-                if [[ -z "$unwind" ]]; then
-                  echo "libunwind.a not found for $arch" >&2
-                  exit 1
-                fi
-                unwind_dir=$(dirname "$unwind")
-                time cargo s "$target" --config "target.$target.rustflags=['-Clink-arg=--sysroot=${sysroot}','-L${unwind_dir}']"
-                break
-              done
-            }
-            exit
             for entry in "${targets[@]}"; do
               time cargo s $target
             done
@@ -133,6 +78,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Ubuntu apt install
+        run: |
+          sudo apt install gcc-aarch64-linux-gnu gcc-arm-linux-gnueabihf -qy >/dev/null &
+
       - name: GHCR Setup
         uses: ./.github/actions/ghcr
         with:
@@ -143,7 +92,7 @@ jobs:
           IMAGE="${IMAGE,,}"
 
           if digest=$(oras manifest fetch --format go-template --template '{{ (index .content.layers 0).digest }}' "${IMAGE}:android-ndk-${ndk}"); then
-            mkdir ~/android-ndk-${ndk} && oras blob fetch --output=- "${IMAGE}@${digest}" | tar --zstd -xf - -C ~/android-ndk-${ndk} &
+            mkdir ~/android-ndk-${ndk} && oras blob fetch --output=- "${IMAGE}@${digest}" | tar --zstd -xf - -C ~/android-ndk-${ndk} && touch ~/ndk.finish &
           else
             echo "Downloading Android NDK ${ndk} ..."
             curl -fsSLO https://dl.google.com/android/repository/android-ndk-${ndk}-linux.zip
@@ -152,10 +101,26 @@ jobs:
             file=android-ndk-${ndk}
             source .github/scripts/util.sh
             push_docker $file "${IMAGE}:$file" android
-
+            touch ~/ndk.finish
             # tar --zstd -C ./$file -cf /tmp/$file.tar.zst .
             # oras push --disable-path-validation "${IMAGE}:$file" "/tmp/$file.tar.zst:application/vnd.wyvern.android.tar.zstd" &
           fi
+
+      - name: Cache Vega
+        if: false
+        run: |
+            IMAGE="${IMAGE,,}"
+            source .github/scripts/util.sh
+
+            if digest=$(oras manifest fetch --format go-template --template '{{ (index .content.layers 0).digest }}' "${IMAGE}:vega"); then
+              mkdir ~/vega && oras blob fetch --output=- "${IMAGE}@${digest}" | tar --zstd -xf - -C ~/vega && touch ~/vega.finish &
+            else
+              curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash >/dev/null
+              touch ~/vega.finish
+              mkdir -p ~/vega/telemetry
+              printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
+              push_docker ~/vega "${IMAGE}:vega" vega
+            fi
 
       - name: Toolchain Setup
         uses: ./.github/actions/toolchain
@@ -208,6 +173,9 @@ jobs:
             thumbv7neon-linux-androideabi
             x86_64-linux-android
             i686-linux-android
+            aarch64-vega-linux-gnu
+            armv7-vega-linux-gnueabihf
+            x86_64-vega-linux-gnu
             # aarch64-unknown-teeos
             # armv7-unknown-trusty
             # aarch64-unknown-trusty
@@ -229,9 +197,48 @@ jobs:
           source .github/scripts/util.sh
           targets_from_env
 
-          for target in "${targets[@]}"; do
-            time cargo s $target
+          for target in "${targets[@]:0:3}"; do
+            time cargo s $target &
           done
+
+          {
+            time waitfor ~/ndk.finish
+            for target in "${targets[@]:3:7}"; do
+              time cargo s $target &
+            done
+            wait
+          } &
+
+          {
+              # time waitfor ~/vega.finish
+              set +x
+              curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash >/dev/null
+              mkdir -p ~/vega/telemetry
+              printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
+              source ~/vega/env
+              set -x
+
+              for target in "${targets[@]:10:3}"; do
+                set +x
+                arch="${target%%-*}"
+                sysroot=$(vega native toolchain "$arch")
+                case "$arch" in
+                    aarch64) runtime_arch=Aarch64; lib_arch=aarch64 ;;
+                    armv7)   runtime_arch=Armv7;   lib_arch=arm ;;
+                    x86_64)  runtime_arch=X86_64;  lib_arch=x86_64 ;;
+                    *) echo "Unsupported Vega architecture: $arch" >&2; exit 1 ;;
+                esac
+
+                unwind=$(find "$KEPLER_SDK_PATH/packages/VodkaClangRuntimes${runtime_arch}" \
+                  -type f -path "*/lib/linux/$lib_arch/libunwind.a" -print -quit)
+                unwind_dir=$(dirname "$unwind")
+                set -x
+                time cargo s "$target" --config "target.$target.rustflags=['-Clink-arg=--sysroot=${sysroot}','-L${unwind_dir}']" &
+              done
+              wait
+            } &
+
+            wait
 
       - name: Upload release binaries
         uses: ./.github/actions/upload
