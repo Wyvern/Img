@@ -107,7 +107,6 @@ jobs:
           fi
 
       - name: Cache Vega
-        if: false
         run: |
             IMAGE="${IMAGE,,}"
             source .github/scripts/util.sh
@@ -116,10 +115,11 @@ jobs:
               mkdir ~/vega && oras blob fetch --output=- "${IMAGE}@${digest}" | tar --zstd -xf - -C ~/vega && touch ~/vega.finish &
             else
               curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash >/dev/null
-              touch ~/vega.finish
               mkdir -p ~/vega/telemetry
               printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
-              push_docker ~/vega "${IMAGE}:vega" vega
+              touch ~/vega.finish
+              tar --zstd -C ~/vega -cf /tmp/vega.tar.zst .
+              oras push --disable-path-validation "${IMAGE}:vega" "/tmp/vega.tar.zst:application/vnd.wyvern.vega.tar.zstd"
             fi
 
       - name: Toolchain Setup
@@ -197,27 +197,20 @@ jobs:
           source .github/scripts/util.sh
           targets_from_env
 
-          for target in "${targets[@]:0:3}"; do
-            time cargo s $target &
-          done
+          # for target in "${targets[@]:0:3}"; do
+          #   time cargo s $target &
+          # done
+
+          # {
+          #   time waitfor ~/ndk.finish
+          #   for target in "${targets[@]:3:7}"; do
+          #     time cargo s $target &
+          #   done
+          #   wait
+          # } &
 
           {
-            time waitfor ~/ndk.finish
-            for target in "${targets[@]:3:7}"; do
-              time cargo s $target &
-            done
-            wait
-          } &
-
-          {
-              # time waitfor ~/vega.finish
-              set +x
-              curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash >/dev/null
-              mkdir -p ~/vega/telemetry
-              printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
-              source ~/vega/env
-              set -x
-
+              time waitfor ~/vega.finish
               for target in "${targets[@]:10:3}"; do
                 set +x
                 arch="${target%%-*}"
