@@ -85,9 +85,11 @@ jobs:
               source ~/vega/env
               set -x
 
-              for target in "${targets[@]:10:3}"; do
+              for target in "${targets[@]}"; do
                 arch="${target%%-*}"
                 sysroot=$(vega native toolchain "$arch")
+                ls -hl $sysroot
+                exit
                 time cargo s "$target" --config "target.$target.rustflags=['-Clink-arg=--sysroot=$sysroot']"
               done
             }
