@@ -197,16 +197,16 @@ jobs:
           source .github/scripts/util.sh
           targets_from_env
 
-          for target in "${targets[@]:0:3}"; do
-            time cargo s $target &
-          done
+          # for target in "${targets[@]:0:3}"; do
+          #   time cargo s $target &
+          # done
 
           {
-            time waitfor ~/ndk.finish
-            for target in "${targets[@]:3:7}"; do
-              time cargo s $target &
-            done
-            wait
+            # time waitfor ~/ndk.finish
+            # for target in "${targets[@]:3:7}"; do
+            #   time cargo s $target &
+            # done
+            # wait
           } &
 
           {

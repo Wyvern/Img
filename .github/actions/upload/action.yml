@@ -113,6 +113,8 @@ runs:
           elif [[ -n "$abi" ]]; then
             if [[ "$vendor" == "openwrt" ]]; then
                 name="$(cap $vendor)-${arch}-${abi}"
+            elif [[ "$vendor" == "vega" ]]; then
+                name="$(cap $vendor)-${arch}"
             elif [[ "$vendor" == "oe" ]]; then
                 name="OpenEmbedded-${arch}-${abi}"
             elif [[ "$vendor" == "unikraft" ]]; then
