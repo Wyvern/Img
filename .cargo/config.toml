@@ -20,9 +20,9 @@ l = "b -q --profile lto --target"
 
 h = "s x86_64h-apple-darwin"
 e = "s arm64e-apple-darwin"
-s = "b -q --profile src -Zbuild-std=std,panic_abort -Zbuild-std-features=llvm-libunwind --target"
-v = "b -v --profile src -Zbuild-std=std,panic_abort -Zbuild-std-features=llvm-libunwind --target"
-vv = "b -vv --profile src -Zbuild-std=std,panic_abort -Zbuild-std-features=llvm-libunwind --target"
+s = "b -q --profile src -Zbuild-std=std,panic_abort --target"
+v = "b -v --profile src -Zbuild-std=std,panic_abort --target"
+vv = "b -vv --profile src -Zbuild-std=std,panic_abort --target"
 
 [cargo-new]
 vcs = "none"
