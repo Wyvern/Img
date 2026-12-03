@@ -79,7 +79,7 @@ jobs:
             {
               # time waitfor ~/vega.finish
               set +x
-              curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash &>/dev/null
+              curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash >/dev/null
               mkdir -p ~/vega/telemetry
               printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
               source ~/vega/env
