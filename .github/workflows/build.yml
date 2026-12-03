@@ -1951,7 +1951,9 @@ jobs:
           set +e -x
 
           curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash && source ~/vega/env
-          cargo s aarch64-vega-linux-gnu
+          find "$KEPLER_SDK_PATH" -type f \
+              \( -name 'clang' \)
+          # cargo s aarch64-vega-linux-gnu
           exit
 
           source .github/scripts/util.sh
