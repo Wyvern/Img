@@ -88,7 +88,7 @@ jobs:
               for target in "${targets[@]}"; do
                 arch="${target%%-*}"
                 sysroot=$(vega native toolchain "$arch")
-                time cargo s "$target" --config "target.$target.rustflags=['-Clink-arg=--sysroot=$sysroot']"
+                time cargo s "$target" --config "target.$target.rustflags=['-Clink-arg=--sysroot=${sysroot}']"
               done
             }
             exit
@@ -99,7 +99,7 @@ jobs:
         - name: Upload release binaries
           uses: ./.github/actions/upload
           with:
-            targets: ${{ steps.targets.outputs.targets }}
+            targets:
 
   Android:
     name: Android

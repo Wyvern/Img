@@ -718,3 +718,6 @@ rustflags = ["-Clink-arg=--sysroot=trusty-sdk/sysroots/generic-arm64"]
 
 [target.mipsel-unknown-netbsd]
 rustflags = ["-Ctarget-feature=-soft-float"]
+
+[target.'cfg(target_vendor="vega")']
+rustflags = ["-Ctarget-feature=+crt-static"]
