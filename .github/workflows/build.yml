@@ -80,22 +80,13 @@ jobs:
               printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
               source ~/vega/env
               set -x
-              for arch in aarch64 armv7 x86_64; do
-                dir=$(vega native toolchain "$arch") || continue
 
-                echo "=== $arch ==="
-                find "$dir" -type f \( \
-                  -name clang -o \
-                  -name clang++ -o \
-                  -name 'clang-*' -o \
-                  -name ld.lld -o \
-                  -name llvm-ar \
-                \) -print
-              done
-              exit
               for target in "${targets[@]:10:3}"; do
-                time cargo s "$target" --config "target.$target.linker=\"${linker}\""
-                break
+                arch="${target%%-*}"
+                sysroot=$(vega native toolchain "$arch") || exit 1
+                ls -hl $sysroot
+                exit
+                time cargo s "$target" --config "target.$target.rustflags=['-Clink-arg=--sysroot=$sysroot']"
               done
             }
             exit
