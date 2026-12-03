@@ -84,11 +84,12 @@ jobs:
               printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
               source ~/vega/env
               set -x
-
+              find "$KEPLER_SDK_PATH" -iname '*unwind*' -print
+              exit
               for target in "${targets[@]}"; do
                 arch="${target%%-*}"
                 sysroot=$(vega native toolchain "$arch")
-                time cargo s "$target" --config "target.$target.rustflags=['-Clink-arg=--sysroot=${sysroot}','-Ctarget-feature=+crt-static']"
+                time cargo s "$target" -Zbuild-std-features=llvm-libunwind --config "target.$target.rustflags=['-Clink-arg=--sysroot=${sysroot}','-Clink-self-contained']"
                 break
               done
             }
