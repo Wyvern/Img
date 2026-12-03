@@ -85,8 +85,6 @@ jobs:
               source ~/vega/env
               set -x
 
-              unwind_dir=$(dirname "$unwind")
-
               for target in "${targets[@]}"; do
                 arch="${target%%-*}"
                 sysroot=$(vega native toolchain "$arch")
@@ -104,6 +102,7 @@ jobs:
                   echo "libunwind.a not found for $arch" >&2
                   exit 1
                 fi
+                unwind_dir=$(dirname "$unwind")
                 time cargo s "$target" --config "target.$target.rustflags=['-Clink-arg=--sysroot=${sysroot}','-L${unwind_dir}']"
                 break
               done
