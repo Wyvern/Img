@@ -40,7 +40,7 @@ jobs:
           IMAGE="${IMAGE,,}"
 
           if digest=$(oras manifest fetch --format go-template --template '{{ (index .content.layers 0).digest }}' "${IMAGE}:android-ndk-${ndk}"); then
-            mkdir ~/android-ndk-${ndk} && oras blob fetch --output=- "${IMAGE}@${digest}" | tar --zstd -xf - -C ~/android-ndk-${ndk} &
+            mkdir ~/android-ndk-${ndk} && oras blob fetch --output=- "${IMAGE}@${digest}" | tar --zstd -xf - -C ~/android-ndk-${ndk} && touch ~/ndk.finish &
           fi
 
       - name: Toolchain Setup
@@ -84,10 +84,19 @@ jobs:
           source .github/scripts/util.sh
           targets_from_env
 
-          for target in "${targets[@]}"; do
-            time cargo l $target
+          for target in "${targets[@]:0:3}"; do
+            time cargo s $target &
           done
 
+          {
+            time waitfor ~/ndk.finish
+            for target in "${targets[@]:3:6}"; do
+              time cargo s $target &
+            done
+            wait
+          } &
+
+          wait
       - name: Upload release binaries
         uses: ./.github/actions/upload
         with:
