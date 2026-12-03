@@ -1928,7 +1928,7 @@ jobs:
             if digest=$(oras manifest fetch --format go-template --template '{{ (index .content.layers 0).digest }}' "${IMAGE}:vega"); then
               mkdir ~/vega && oras blob fetch --output=- "${IMAGE}@${digest}" | tar --zstd -xf - -C ~/vega && touch ~/vega.finish &
             else
-              curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash
+              curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash &>/dev/null
               touch ~/vega.finish
               mkdir -p ~/vega/telemetry
               printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
@@ -1971,23 +1971,15 @@ jobs:
 
           {
             # time waitfor ~/vega.finish
-
-            curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash
-              mkdir -p ~/vega/telemetry
-              printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
+            set +x
+            curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash &>/dev/null
+            mkdir -p ~/vega/telemetry
+            printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
             source ~/vega/env
-
-            vega native toolchain
-            find "$HOME/vega/sdk" -type f -name 'clang-15' -print
-            exit
+            set -x
+            find /home/runner/vega/sdk -type f -name clang-* -print
             for target in "${targets[@]:10:3}"; do
-              arch="${target%%-*}"
-              abi=android
-              [[ "$target" == *gnueabihf ]] && abi=androideabi
-              $KEPLER_SDK_PATH/packages/VodkaClangLinux/VodkaClangLinux-1.0.3113.0/AL2_x86_64/DEV.STD.PTHREAD/build/linux/bin/clang-15
-              linker="$arch-linux-$abi"33-clang
-              # time cargo s "$target" --config "target.$target.linker=\"${KEPLER_SDK_PATH}/workspace/env/Vodka-1.2/runtime/bin/$linker\""
-
+              time cargo s "$target" --config "target.$target.linker=\"$KEPLER_SDK_PATH/packages/VodkaClangLinux/VodkaClangLinux-1.0.3113.0/AL2_x86_64/DEV.STD.PTHREAD/build/linux/bin/clang-15\""
               break
             done
           }
