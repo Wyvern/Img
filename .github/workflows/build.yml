@@ -1971,20 +1971,30 @@ jobs:
 
           {
             # time waitfor ~/vega.finish
+
             curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash
               mkdir -p ~/vega/telemetry
               printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
             source ~/vega/env
-            vega sdk link --path "$KEPLER_SDK_PATH"
+
+            bin="$KEPLER_SDK_PATH/workspace/env/Vodka-1.2/runtime/bin"
+
+            cat "$bin/aarch64-linux-android33-clang"
+
+            ls -lah "$bin"
+            find "$KEPLER_SDK_PATH" -type f \
+              \( -name clang -o -name clang-18 -o -name clang-19 \
+                 -o -name 'clang-[0-9]*' \) -executable -print
+
+            exit
             for target in "${targets[@]:10:3}"; do
               arch="${target%%-*}"
               abi=android
               [[ "$target" == *gnueabihf ]] && abi=androideabi
 
               linker="$arch-linux-$abi"33-clang
+              # time cargo s "$target" --config "target.$target.linker=\"${KEPLER_SDK_PATH}/workspace/env/Vodka-1.2/runtime/bin/$linker\""
 
-              time cargo s "$target" \
-                --config "target.$target.linker=\"${KEPLER_SDK_PATH}/workspace/env/Vodka-1.2/runtime/bin/$linker\""
               break
             done
           }
