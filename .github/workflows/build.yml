@@ -1920,6 +1920,7 @@ jobs:
             fi
 
       - name: Cache Vega
+        if: false
         run: |
             IMAGE="${IMAGE,,}"
             source .github/scripts/util.sh
@@ -1931,7 +1932,6 @@ jobs:
               touch ~/vega.finish
               mkdir -p ~/vega/telemetry
               printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
-              sleep 3
               push_docker ~/vega "${IMAGE}:vega" vega
             fi
 
@@ -1970,7 +1970,10 @@ jobs:
           targets_from_env
 
           {
-            time waitfor ~/vega.finish
+            # time waitfor ~/vega.finish
+            curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash
+              mkdir -p ~/vega/telemetry
+              printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
             source ~/vega/env
             vega sdk link --path "$KEPLER_SDK_PATH"
             for target in "${targets[@]:10:3}"; do
