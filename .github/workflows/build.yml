@@ -2221,6 +2221,7 @@ jobs:
             armeb-unknown-linux-gnueabi armeb-linux-gnusf
             armeb-unknown-linux-musleabi.json armeb-linux-muslsf
             aarch64-pc-windows-gnullvm
+            arm64ec-pc-windows-gnullvm
             x86_64-pc-windows-gnullvm
             i686-pc-windows-gnullvm
 
