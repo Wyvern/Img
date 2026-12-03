@@ -119,7 +119,7 @@ jobs:
               printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
               touch ~/vega.finish
               tar --zstd -C ~/vega -cf /tmp/vega.tar.zst .
-              oras push --disable-path-validation "${IMAGE}:vega" "/tmp/vega.tar.zst:application/vnd.wyvern.vega.tar.zstd"
+              oras push --disable-path-validation "${IMAGE}:vega" "/tmp/vega.tar.zst:application/vnd.wyvern.vega.tar.zstd" &
             fi
 
       - name: Toolchain Setup
@@ -211,6 +211,7 @@ jobs:
 
           {
               time waitfor ~/vega.finish
+              source ~/vega/env
               for target in "${targets[@]:10:3}"; do
                 set +x
                 arch="${target%%-*}"
@@ -221,9 +222,7 @@ jobs:
                     x86_64)  runtime_arch=X86_64;  lib_arch=x86_64 ;;
                     *) echo "Unsupported Vega architecture: $arch" >&2; exit 1 ;;
                 esac
-
-                unwind=$(find "$KEPLER_SDK_PATH/packages/VodkaClangRuntimes${runtime_arch}" \
-                  -type f -path "*/lib/linux/$lib_arch/libunwind.a" -print -quit)
+                unwind=$(find "$KEPLER_SDK_PATH/packages/VodkaClangRuntimes${runtime_arch}" -type f -path "*/lib/linux/$lib_arch/libunwind.a" -print -quit)
                 unwind_dir=$(dirname "$unwind")
                 set -x
                 time cargo s "$target" --config "target.$target.rustflags=['-Clink-arg=--sysroot=${sysroot}','-L${unwind_dir}']" &
