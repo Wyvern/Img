@@ -1929,6 +1929,9 @@ jobs:
             else
               curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash
               touch ~/vega.finish
+              mkdir -p ~/vega/telemetry
+              printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
+              wait 3
               push_docker ~/vega "${IMAGE}:vega" vega
             fi
 
