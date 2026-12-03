@@ -29,7 +29,7 @@ jobs:
 
         - name: Ubuntu apt update and install
           run: |
-            sudo apt install gcc-x86-64-linux-gnu gcc-aarch64-linux-gnu gcc-arm-linux-gnueabihf -qy >/dev/null && touch ~/apt.finish &
+            sudo apt install gcc-aarch64-linux-gnu gcc-arm-linux-gnueabihf -qy >/dev/null && touch ~/apt.finish &
 
         - name: GHCR Setup
           uses: ./.github/actions/ghcr
@@ -88,10 +88,8 @@ jobs:
               for target in "${targets[@]}"; do
                 arch="${target%%-*}"
                 sysroot=$(vega native toolchain "$arch")
-                find "$sysroot" -type f -name 'libunwind*' -print
-                exit
                 time cargo s "$target" --config "target.$target.rustflags=['-Clink-arg=--sysroot=${sysroot}']"
-                exit
+                break
               done
             }
             exit
