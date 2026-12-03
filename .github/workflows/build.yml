@@ -201,13 +201,13 @@ jobs:
           #   time cargo s $target &
           # done
 
-          {
-            # time waitfor ~/ndk.finish
-            # for target in "${targets[@]:3:7}"; do
-            #   time cargo s $target &
-            # done
-            # wait
-          } &
+          # {
+          #   time waitfor ~/ndk.finish
+          #   for target in "${targets[@]:3:7}"; do
+          #     time cargo s $target &
+          #   done
+          #   wait
+          # } &
 
           {
               # time waitfor ~/vega.finish
