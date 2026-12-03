@@ -37,11 +37,30 @@ jobs:
           # with:
           #   zig: true
 
+        - name: Cache Vega
+          if: false
+          run: |
+              IMAGE="${IMAGE,,}"
+              source .github/scripts/util.sh
+
+              if digest=$(oras manifest fetch --format go-template --template '{{ (index .content.layers 0).digest }}' "${IMAGE}:vega"); then
+                mkdir ~/vega && oras blob fetch --output=- "${IMAGE}@${digest}" | tar --zstd -xf - -C ~/vega && touch ~/vega.finish &
+              else
+                curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash &>/dev/null
+                touch ~/vega.finish
+                mkdir -p ~/vega/telemetry
+                printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
+                push_docker ~/vega "${IMAGE}:vega" vega
+              fi
+
         - name: Set targets
           id: targets
           uses: ./.github/actions/targets
           with:
             targets: |
+              aarch64-vega-linux-gnu
+              armv7-vega-linux-gnueabihf
+              x86_64-vega-linux-gnu
 
         - name: Build Release
           env:
@@ -53,16 +72,41 @@ jobs:
             source .github/scripts/util.sh
             targets_from_env
 
+            {
+              # time waitfor ~/vega.finish
+              set +x
+              curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash &>/dev/null
+              mkdir -p ~/vega/telemetry
+              printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
+              source ~/vega/env
+              set -x
+              for arch in aarch64 armv7 x86_64; do
+                dir=$(vega native toolchain "$arch") || continue
+
+                echo "=== $arch ==="
+                find "$dir" -type f \( \
+                  -name clang -o \
+                  -name clang++ -o \
+                  -name 'clang-*' -o \
+                  -name ld.lld -o \
+                  -name llvm-ar \
+                \) -print
+              done
+              exit
+              for target in "${targets[@]:10:3}"; do
+                time cargo s "$target" --config "target.$target.linker=\"${linker}\""
+                break
+              done
+            }
+            exit
             for entry in "${targets[@]}"; do
               time cargo s $target
             done
 
-            wait
-
         - name: Upload release binaries
           uses: ./.github/actions/upload
           with:
-            targets:
+            targets: ${{ steps.targets.outputs.targets }}
 
   Android:
     name: Android
@@ -1919,22 +1963,6 @@ jobs:
               push_docker wrsdk "${IMAGE}:vxworks" vxworks
             fi
 
-      - name: Cache Vega
-        if: false
-        run: |
-            IMAGE="${IMAGE,,}"
-            source .github/scripts/util.sh
-
-            if digest=$(oras manifest fetch --format go-template --template '{{ (index .content.layers 0).digest }}' "${IMAGE}:vega"); then
-              mkdir ~/vega && oras blob fetch --output=- "${IMAGE}@${digest}" | tar --zstd -xf - -C ~/vega && touch ~/vega.finish &
-            else
-              curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash &>/dev/null
-              touch ~/vega.finish
-              mkdir -p ~/vega/telemetry
-              printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
-              push_docker ~/vega "${IMAGE}:vega" vega
-            fi
-
       - name: Toolchain Setup
         uses: ./.github/actions/toolchain
 
@@ -1953,9 +1981,6 @@ jobs:
             x86_64-wrs-vxworks Apollo
             riscv64-wrs-vxworks riscv
             armv7-sony-vita-newlibeabihf
-            aarch64-vega-linux-gnu
-            armv7-vega-linux-gnueabihf
-            x86_64-vega-linux-gnu
             # aarch64-unknown-l4re-uclibc
             # x86_64-unknown-l4re-uclibc
 
@@ -1968,26 +1993,6 @@ jobs:
 
           source .github/scripts/util.sh
           targets_from_env
-
-          {
-            # time waitfor ~/vega.finish
-            set +x
-            curl -fsSL https://sdk-installer.vega.labcollab.net/get_vvm.sh |NONINTERACTIVE=true bash &>/dev/null
-            mkdir -p ~/vega/telemetry
-            printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
-            source ~/vega/env
-            set -x
-            for arch in aarch64 armv7 x86_64; do
-              echo "=== $arch ==="
-              vega native toolchain "$arch"
-            done
-            exit
-            for target in "${targets[@]:10:3}"; do
-              time cargo s "$target" --config "target.$target.linker=\"${linker}\""
-              break
-            done
-          }
-          exit
 
           {
             time waitfor ~/uclibc.finish
