@@ -1919,7 +1919,7 @@ jobs:
               push_docker wrsdk "${IMAGE}:vxworks" vxworks
             fi
 
-      - name: Cache Vega SDK
+      - name: Cache Vega
         run: |
             IMAGE="${IMAGE,,}"
             source .github/scripts/util.sh
@@ -1969,6 +1969,7 @@ jobs:
           {
             time waitfor ~/vega.finish
             source ~/vega/env
+            vega sdk link --path "$KEPLER_SDK_PATH"
             for target in "${targets[@]:10:3}"; do
               arch="${target%%-*}"
               abi=android
