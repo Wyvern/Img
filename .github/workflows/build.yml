@@ -105,6 +105,7 @@ jobs:
                   exit 1
                 fi
                 time cargo s "$target" --config "target.$target.rustflags=['-Clink-arg=--sysroot=${sysroot}','-L${unwind_dir}']"
+                break
               done
             }
             exit
