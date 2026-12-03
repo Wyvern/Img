@@ -88,8 +88,6 @@ jobs:
               for target in "${targets[@]}"; do
                 arch="${target%%-*}"
                 sysroot=$(vega native toolchain "$arch")
-                ls -hl $sysroot
-                exit
                 time cargo s "$target" --config "target.$target.rustflags=['-Clink-arg=--sysroot=$sysroot']"
               done
             }
