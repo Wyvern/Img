@@ -83,21 +83,6 @@ jobs:
               mkdir -p ~/vega/telemetry
               printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
               source ~/vega/env
-
-              case "$arch" in
-                  aarch64) runtime_arch=Aarch64; lib_arch=aarch64 ;;
-                  armv7)   runtime_arch=Armv7;   lib_arch=arm ;;
-                  x86_64)  runtime_arch=X86_64;  lib_arch=x86_64 ;;
-                  *) echo "Unsupported Vega architecture: $arch" >&2; exit 1 ;;
-              esac
-
-              unwind=$(find "$KEPLER_SDK_PATH/packages/VodkaClangRuntimes${runtime_arch}" \
-                -type f -path "*/lib/linux/$lib_arch/libunwind.a" -print -quit)
-
-              if [[ -z "$unwind" ]]; then
-                echo "libunwind.a not found for $arch" >&2
-                exit 1
-              fi
               set -x
 
               unwind_dir=$(dirname "$unwind")
@@ -105,6 +90,20 @@ jobs:
               for target in "${targets[@]}"; do
                 arch="${target%%-*}"
                 sysroot=$(vega native toolchain "$arch")
+                case "$arch" in
+                    aarch64) runtime_arch=Aarch64; lib_arch=aarch64 ;;
+                    armv7)   runtime_arch=Armv7;   lib_arch=arm ;;
+                    x86_64)  runtime_arch=X86_64;  lib_arch=x86_64 ;;
+                    *) echo "Unsupported Vega architecture: $arch" >&2; exit 1 ;;
+                esac
+
+                unwind=$(find "$KEPLER_SDK_PATH/packages/VodkaClangRuntimes${runtime_arch}" \
+                  -type f -path "*/lib/linux/$lib_arch/libunwind.a" -print -quit)
+
+                if [[ -z "$unwind" ]]; then
+                  echo "libunwind.a not found for $arch" >&2
+                  exit 1
+                fi
                 time cargo s "$target" --config "target.$target.rustflags=['-Clink-arg=--sysroot=${sysroot}','-L${unwind_dir}']"
               done
             }
