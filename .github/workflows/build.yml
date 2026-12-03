@@ -107,6 +107,7 @@ jobs:
           fi
 
       - name: Cache Vega
+        if: false
         run: |
             IMAGE="${IMAGE,,}"
             source .github/scripts/util.sh
@@ -120,7 +121,6 @@ jobs:
               printf '{"optIn":false}\n' > ~/vega/telemetry/config.json
               push_docker ~/vega "${IMAGE}:vega" vega
             fi
-            exit 1
 
       - name: Toolchain Setup
         uses: ./.github/actions/toolchain
