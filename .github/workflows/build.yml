@@ -2218,8 +2218,6 @@ jobs:
             i586-unknown-netbsd x86-netbsd
             i686-unknown-netbsd x86-netbsd
             i686-unknown-openbsd x86-openbsd
-            armeb-unknown-linux-gnueabi armeb-linux-gnusf
-            armeb-unknown-linux-musleabi.json armeb-linux-muslsf
             aarch64-pc-windows-gnullvm
             arm64ec-pc-windows-gnullvm
             x86_64-pc-windows-gnullvm
@@ -2232,8 +2230,6 @@ jobs:
           cargo update
           set +e -x
 
-          cargo s arm64ec-pc-windows-gnullvm
-          exit
           # cargo s aarch64_be-unknown-linux-gnu_ilp32
           # cargo s aarch64-unknown-linux-gnu_ilp32
           # zig cc -target armeb-linux-gnueabi -fuse-ld=lld -Wl,--icf=all -### -x c /dev/null -o /tmp/test
@@ -2242,12 +2238,12 @@ jobs:
           source .github/scripts/util.sh
           targets_from_env
 
-          for item in "${targets[@]:0:10}"; do
+          for item in "${targets[@]:0:8}"; do
             read -r target zig <<< $item
             time cargo s $target --config "target.${target%.json}.linker='./zig-cc.sh'" --config "target.${target%.json}.rustflags = ['-Clink-arg=--target=${zig}']" &
           done
 
-          for target in "${targets[@]:10}"; do
+          for target in "${targets[@]:8}"; do
             time cargo s $target &
           done
 
@@ -2288,6 +2284,8 @@ jobs:
             s390x-unknown-linux-musl s390x-linux-musl
             loongarch64-unknown-linux-musl loongarch64-linux-musl
             aarch64-unknown-linux-musl aarch64-linux-musl
+            armeb-unknown-linux-gnueabi armeb-linux-gnusf
+            armeb-unknown-linux-musleabi.json armeb-linux-muslsf
             mips64-unknown-linux-muslabi64 mips64-linux-musl
             mips64el-unknown-linux-muslabi64 mips64el-linux-musl
             # mipsisa64r6-unknown-linux-musl.json	mips64-linux-musl
