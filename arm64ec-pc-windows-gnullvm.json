@@ -23,7 +23,7 @@
       "-lmingwex",
       "-lmsvcrt",
       "-lkernel32",
-      "-luser32",
+      "-luser32"
     ],
     "gnu-cc": [
       "-lmingw32",
@@ -37,7 +37,7 @@
       "-lmingwex",
       "-lmsvcrt",
       "-lkernel32",
-      "-luser32",
+      "-luser32"
     ],
     "gnu-lld-cc": [
       "-lmingw32",
