@@ -2176,7 +2176,7 @@ jobs:
     runs-on: xcode-27
 
     env:
-      mingw: "20261117"
+      mingw: "20261202"
 
     steps:
       - name: Checkout
