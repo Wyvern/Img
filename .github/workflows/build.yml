@@ -2231,7 +2231,9 @@ jobs:
         run: |
           cargo update
           set +e -x
-
+          ln -sfn aarch64-w64-mingw32 "$PWD/llvm-mingw/arm64ec-w64-mingw32"
+          cargo s arm64ec-pc-windows-gnullvm
+          exit
           # cargo s aarch64_be-unknown-linux-gnu_ilp32
           # cargo s aarch64-unknown-linux-gnu_ilp32
           # zig cc -target armeb-linux-gnueabi -fuse-ld=lld -Wl,--icf=all -### -x c /dev/null -o /tmp/test
