@@ -2231,8 +2231,12 @@ jobs:
         run: |
           cargo update
           set +e -x
-          ln -sfn aarch64-w64-mingw32 "$PWD/llvm-mingw/arm64ec-w64-mingw32"
-          cargo s arm64ec-pc-windows-gnullvm
+          llvm-mingw/bin/arm64ec-w64-mingw32-clang \
+              -print-file-name=libunwind.a
+          find "llvm-mingw/lib/rustlib/arm64ec-pc-windows-gnullvm" \
+                  -name 'libunwind*' -o -name '*unwind*'
+
+          # cargo s arm64ec-pc-windows-gnullvm
           exit
           # cargo s aarch64_be-unknown-linux-gnu_ilp32
           # cargo s aarch64-unknown-linux-gnu_ilp32
