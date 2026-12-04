@@ -2231,16 +2231,8 @@ jobs:
         run: |
           cargo update
           set +e -x
-          llvm-mingw/bin/arm64ec-w64-mingw32-clang \
-              -print-file-name=libunwind.a
-          find "llvm-mingw"  -name '*unwind*'
-          find "$(rustc --print sysroot)/lib/rustlib/arm64ec-pc-windows-gnullvm" \
-              \( -name 'libunwind*' -o -name '*unwind*' \) -print
-              llvm-nm -A --defined-only \
-                  llvm-mingw/aarch64-w64-mingw32/lib/libunwind.a |
-                  grep -E '_Unwind_(GetLanguageSpecificData|GetIPInfo|GetRegionStart|SetGR|SetIP|GetTextRelBase|GetDataRelBase)'
 
-          # cargo s arm64ec-pc-windows-gnullvm
+          cargo s arm64ec-pc-windows-gnullvm
           exit
           # cargo s aarch64_be-unknown-linux-gnu_ilp32
           # cargo s aarch64-unknown-linux-gnu_ilp32
