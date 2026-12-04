@@ -24,7 +24,6 @@
       "-lmsvcrt",
       "-lkernel32",
       "-luser32",
-      // "-l:libunwind.a"
     ],
     "gnu-cc": [
       "-lmingw32",
@@ -39,7 +38,6 @@
       "-lmsvcrt",
       "-lkernel32",
       "-luser32",
-      // "-l:libunwind.a"
     ],
     "gnu-lld-cc": [
       "-lmingw32",
@@ -76,12 +74,10 @@
   "pre-link-args": {
     "gnu-cc": [
       "-nolibc",
-      // "--unwindlib=libunwind",
       "-static-libgcc"
     ],
     "gnu-lld-cc": [
       "-nolibc",
-      // "--unwindlib=libunwind",
       "-static-libgcc"
     ]
   },
