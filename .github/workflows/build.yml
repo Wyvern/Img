@@ -2233,7 +2233,7 @@ jobs:
           set +e -x
           # -Zbuild-std-features=llvm-libunwind
           target=arm64ec-pc-windows-gnullvm
-          cargo s $target --config "target.${target}.rustflags = ['-Clink-arg=-lbcryptprimitives','-Clinker-flavor=gnu-lld-cc']"
+          cargo s $target --config "target.${target}.rustflags = ['-Clink-arg=-lbcryptprimitives','-Clinker-flavor=gnu-lld-cc','-Zunstable-options']"
           exit
           # cargo s aarch64_be-unknown-linux-gnu_ilp32
           # cargo s aarch64-unknown-linux-gnu_ilp32
