@@ -720,4 +720,4 @@ rustflags = ["-Clink-arg=--sysroot=trusty-sdk/sysroots/generic-arm64"]
 rustflags = ["-Ctarget-feature=-soft-float"]
 
 [target.arm64ec-pc-windows-gnullvm]
-rustflags = ["-Clink-arg=-lbcryptprimitives","-Clinker-flavor=gnu-cc"]
+rustflags = ["-Clink-arg=-lbcryptprimitives","-Clinker-flavor=gnu-cc","-Zunstable-options"]
