@@ -1,0 +1,115 @@
+{
+  "abi": "llvm",
+  "abi-return-struct-as-int": true,
+  "arch": "arm64ec",
+  "binary-format": "coff",
+  "crt-objects-fallback": "mingw",
+  "data-layout": "e-m:w-p270:32:32-p271:32:32-p272:64:64-p:64:64-i32:32-i64:64-i128:128-n32:64-S128-Fn32",
+  "dll-prefix": "",
+  "dll-suffix": ".dll",
+  "dll-tls-export": false,
+  "dynamic-linking": true,
+  "eh-frame-header": false,
+  "emit-debug-gdb-scripts": false,
+  "env": "gnu",
+  "exe-suffix": ".exe",
+  "features": "+v8a,+neon",
+  "frame-pointer": "non-leaf",
+  "has-thread-local": true,
+  "is-like-windows": true,
+  "late-link-args": {
+    "gnu": [
+      "-lmingw32",
+      "-lmingwex",
+      "-lmsvcrt",
+      "-lkernel32",
+      "-luser32",
+      // "-l:libunwind.a"
+    ],
+    "gnu-cc": [
+      "-lmingw32",
+      "-lmingwex",
+      "-lmsvcrt",
+      "-lkernel32",
+      "-luser32"
+    ],
+    "gnu-lld": [
+      "-lmingw32",
+      "-lmingwex",
+      "-lmsvcrt",
+      "-lkernel32",
+      "-luser32",
+      // "-l:libunwind.a"
+    ],
+    "gnu-lld-cc": [
+      "-lmingw32",
+      "-lmingwex",
+      "-lmsvcrt",
+      "-lkernel32",
+      "-luser32"
+    ]
+  },
+  "linker": "arm64ec-w64-mingw32-clang",
+  "linker-flavor": "gnu-cc",
+  "llvm-target": "arm64ec-pc-windows-gnu",
+  "max-atomic-width": 128,
+  "metadata": {
+    "description": "ARM64EC MinGW (Windows 11+)",
+    "host_tools": false,
+    "standard_library_support": {
+      "default": [
+        "core",
+        "alloc",
+        "std"
+      ],
+      "supported": [
+        "core",
+        "alloc",
+        "std"
+      ]
+    },
+    "std": true,
+    "tier": 3
+  },
+  "no-default-libraries": false,
+  "os": "windows",
+  "pre-link-args": {
+    "gnu-cc": [
+      "-nolibc",
+      // "--unwindlib=libunwind",
+      "-static-libgcc"
+    ],
+    "gnu-lld-cc": [
+      "-nolibc",
+      // "--unwindlib=libunwind",
+      "-static-libgcc"
+    ]
+  },
+  "pre-link-objects-fallback": {
+    "dynamic-dylib": [
+      "dllcrt2.o"
+    ],
+    "dynamic-nopic-exe": [
+      "crt2.o"
+    ],
+    "dynamic-pic-exe": [
+      "crt2.o"
+    ],
+    "static-dylib": [
+      "dllcrt2.o"
+    ],
+    "static-nopic-exe": [
+      "crt2.o"
+    ],
+    "static-pic-exe": [
+      "crt2.o"
+    ]
+  },
+  "requires-uwtable": true,
+  "target-family": [
+    "windows"
+  ],
+  "target-mcount": "_mcount",
+  "target-pointer-width": 64,
+  "vendor": "pc"
+}
