@@ -2218,6 +2218,7 @@ jobs:
             i586-unknown-netbsd x86-netbsd
             i686-unknown-netbsd x86-netbsd
             i686-unknown-openbsd x86-openbsd
+            armeb-unknown-linux-gnueabi armeb-linux-gnusf
             aarch64-pc-windows-gnullvm
             arm64ec-pc-windows-gnullvm
             x86_64-pc-windows-gnullvm
@@ -2284,7 +2285,6 @@ jobs:
             s390x-unknown-linux-musl s390x-linux-musl
             loongarch64-unknown-linux-musl loongarch64-linux-musl
             aarch64-unknown-linux-musl aarch64-linux-musl
-            armeb-unknown-linux-gnueabi armeb-linux-gnusf
             armeb-unknown-linux-musleabi.json armeb-linux-muslsf
             mips64-unknown-linux-muslabi64 mips64-linux-musl
             mips64el-unknown-linux-muslabi64 mips64el-linux-musl
