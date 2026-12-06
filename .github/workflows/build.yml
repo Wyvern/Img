@@ -654,6 +654,8 @@ jobs:
 
       - name: Toolchain Setup
         uses: ./.github/actions/toolchain
+        with:
+          zig: true
 
       - name: Set targets
         id: targets
@@ -668,6 +670,8 @@ jobs:
             arm-unknown-linux-gnueabi
             arm-unknown-linux-gnueabihf
             thumbv7a-vex-v5
+            armeb-unknown-linux-gnueabi armeb-linux-gnusf
+            armeb-unknown-linux-musleabi.json armeb-linux-muslsf
 
       - name: Build Release
         env:
@@ -680,9 +684,14 @@ jobs:
           targets_from_env
           time waitfor ~/apt.finish
 
-          for target in ${targets[@]}; do
+          for target in ${targets[@]:0:8}; do
             time cargo s $target &
           done
+
+          for target in ${targets[@]:8}; do
+            time cargo s $target --config "target.${target%.json}.linker='./zig-cc.sh'" --config "target.${target%.json}.rustflags = ['-Clink-arg=--target=${zig}']" &
+          done
+
           wait
 
       - name: Upload release binaries
@@ -2218,7 +2227,6 @@ jobs:
             i586-unknown-netbsd x86-netbsd
             i686-unknown-netbsd x86-netbsd
             i686-unknown-openbsd x86-openbsd
-            armeb-unknown-linux-gnueabi armeb-linux-gnusf
             aarch64-pc-windows-gnullvm
             arm64ec-pc-windows-gnullvm
             x86_64-pc-windows-gnullvm
@@ -2239,12 +2247,12 @@ jobs:
           source .github/scripts/util.sh
           targets_from_env
 
-          for item in "${targets[@]:0:9}"; do
+          for item in "${targets[@]:0:8}"; do
             read -r target zig <<< $item
             time cargo s $target --config "target.${target%.json}.linker='./zig-cc.sh'" --config "target.${target%.json}.rustflags = ['-Clink-arg=--target=${zig}']" &
           done
 
-          for target in "${targets[@]:9}"; do
+          for target in "${targets[@]:8}"; do
             time cargo s $target &
           done
 
@@ -2285,7 +2293,6 @@ jobs:
             s390x-unknown-linux-musl s390x-linux-musl
             loongarch64-unknown-linux-musl loongarch64-linux-musl
             aarch64-unknown-linux-musl aarch64-linux-musl
-            armeb-unknown-linux-musleabi.json armeb-linux-muslsf
             mips64-unknown-linux-muslabi64 mips64-linux-musl
             mips64el-unknown-linux-muslabi64 mips64el-linux-musl
             # mipsisa64r6-unknown-linux-musl.json	mips64-linux-musl
