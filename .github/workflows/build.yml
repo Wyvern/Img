@@ -684,12 +684,12 @@ jobs:
           targets_from_env
           time waitfor ~/apt.finish
 
-          for target in ${targets[@]:0:8}; do
+          for target in "${targets[@]:0:8}"; do
             time cargo s $target &
           done
 
-          for item in ${targets[@]:8}; do
-            read -r target zig <<< $item
+          for item in "${targets[@]:8}"; do
+            read -r target zig <<< "$item"
             time cargo s $target --config "target.${target%.json}.linker='./zig-cc.sh'" --config "target.${target%.json}.rustflags = ['-Clink-arg=--target=${zig}']" &
           done
 
