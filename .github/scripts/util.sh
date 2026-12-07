@@ -18,8 +18,8 @@ waitfor() {
       [[ -f "$file" ]] || { ready=0; break; }
     done
     (( ready )) && break
-    (( SECONDS - start >= 300 )) && {
-          echo "Timeout waiting for: $*" >&2
+    (( SECONDS - start >= 360 )) && {
+          printf '\033[1;31mTimeout waiting for: \033[93m%s\033[0m\n' "$*" >&2
           exit 1
         }
     sleep 1
@@ -29,17 +29,22 @@ waitfor() {
 
 cr()
 {
-  cross build -q --profile lto --target "$@"
+  cross build -q --profile src -Zbuild-std=std,panic_abort --target "$@"
 }
 
 docker_linker() {
-  local linker="$1" image="$2" exec_cmd="$3"
+  local linker="$1" image="$2" exec_cmd="$3" sdk_args=
+  if [[ "$image" == vitasdk/vitasdk:* ]]; then
+      sdk_args='-v "$PWD/.vitasdk:/usr/local/vitasdk" \
+-e VITASDK=/usr/local/vitasdk'
+  fi
   cat > "$linker" <<EOF
 #!/bin/sh
 exec docker run --rm \\
   -v "\$PWD:\$PWD" \\
   -w "\$PWD" \\
-  ${exec_cmd:+--entrypoint "$exec_cmd" \\
+  ${sdk_args:+$sdk_args \\
+  }${exec_cmd:+--entrypoint "$exec_cmd" \\
   }"$image" \\
   "\$@"
 EOF
@@ -100,6 +105,8 @@ print(size, "sha256:" + h.hexdigest())
     echo "Error: invalid archive size or digest" >&2
     return 1
   fi
+
+  echo "Uploading $dir to $image ..."
 
   # Upload the empty OCI config blob.
   printf '{}' |
