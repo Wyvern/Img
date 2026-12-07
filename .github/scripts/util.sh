@@ -18,8 +18,8 @@ waitfor() {
       [[ -f "$file" ]] || { ready=0; break; }
     done
     (( ready )) && break
-    (( SECONDS - start >= 300 )) && {
-          printf '\033[1;31mTimeout waiting for:\033[0m \033[93m%s\033[0m\n' "$*" >&2
+    (( SECONDS - start >= 360 )) && {
+          printf '\033[1;31mTimeout waiting for: \033[93m%s\033[0m\n' "$*" >&2
           exit 1
         }
     sleep 1
