@@ -19,7 +19,7 @@ waitfor() {
     done
     (( ready )) && break
     (( SECONDS - start >= 300 )) && {
-          echo "Timeout waiting for: $*" >&2
+          printf '\033[1;31mTimeout waiting for:\033[0m \033[93m%s\033[0m\n' "$*" >&2
           exit 1
         }
     sleep 1
