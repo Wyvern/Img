@@ -149,7 +149,6 @@ checksum-freshness = true
 feature-unification = true
 rustdoc-depinfo = true
 embed-metadata = false
-build-dir-new-layout = true
 profile-hint-mostly-unused = true
 panic-immediate-abort = true
 rustc-unicode = true
