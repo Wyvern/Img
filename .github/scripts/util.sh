@@ -141,3 +141,10 @@ print(size, "sha256:" + h.hexdigest())
       --media-type application/vnd.oci.image.manifest.v1+json \
       "$image" -
 )
+
+zz() {
+    local target="$1" zig_target="$2"
+    time cargo s "$target" \
+        --config "target.${target%.json}.linker='./zig-cc.sh'" \
+        --config "target.${target%.json}.rustflags = ['-Clink-arg=--target=${zig_target}','-Clink-arg=-Wl,--icf=all']"
+}
