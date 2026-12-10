@@ -83,11 +83,21 @@ jobs:
             {
               time waitfor ~/rtems.finish
               RTEMS=/home/runner/rtems/6.3
-              NM="$RTEMS/bin/arm-rtems6-nm"
+              GCC="$RTEMS/bin/arm-rtems6-gcc"
 
-              find "$RTEMS" -name '*.a' \
-                  -exec "$NM" -A --defined-only {} + |
-                  grep -E '[[:space:]]poll$' || true
+              echo "=== GCC libc ==="
+              "$GCC" -print-file-name=libc.a
+
+              echo "=== GCC libgcc ==="
+              "$GCC" -print-file-name=libgcc.a
+
+              echo "=== GCC search directories ==="
+              "$GCC" -print-search-dirs
+
+              echo "=== RTEMS library files ==="
+              find "$RTEMS/arm-rtems6" -type f \
+                  \( -name 'libc.a' -o -name 'libc_nano.a' -o -name 'libm.a' \) -print
+
 
               exit
             }
