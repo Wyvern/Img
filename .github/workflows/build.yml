@@ -81,18 +81,10 @@ jobs:
             targets_from_env
 
             ln -sf $HOME/rtems/${RTEMS}/bin rte
-            BSP_LIB=/home/runner/rtems/6.3/arm-rtems6/xilinx_zynq_a9_qemu/lib
-
-            ls -lah "$BSP_LIB"
-
-            find "$BSP_LIB" -maxdepth 2 -type f -print
-
-            rte/arm-rtems6-gcc \
-              -B"$BSP_LIB" \
-              -print-file-name=linkcmds
+            BSP_LIB=$HOME/rtems/${RTEMS}/arm-rtems6/xilinx_zynq_a9_qemu/lib
 
             for target in "${targets[@]}"; do
-              time cargo s $target
+              time cargo s $target --config "target.${target}.rustflags = ['-Clink-arg=-B${BSP_LIB}']"
             done
 
         - name: Upload release binaries
