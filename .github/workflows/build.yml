@@ -81,11 +81,13 @@ jobs:
             targets_from_env
 
             ln -sf $HOME/rtems/${RTEMS}/bin rte
-            rte/arm-rtems6-gcc -print-search-dirs
-            rte/arm-rtems6-gcc -print-file-name=linkcmds
-            rte/arm-rtems6-gcc -print-file-name=crti.o
-            rte/arm-rtems6-gcc -dumpspecs | grep -n -A8 -B8 'linkcmds'
-            find /home/runner/rtems/6.3 -type f | grep -E 'zynq|linkcmds|start\.o'
+            cat /home/runner/rtems/6.3/lib/pkgconfig/arm-rtems6-xilinx_zynq_a9_qemu.pc
+
+            find /home/runner/rtems/6.3 \
+              -type f \( -name 'linkcmds*' -o -name '*.ld' \) -print
+
+            find /home/runner/rtems/6.3 \
+              -type f -name 'librtemsbsp*' -print
 
             for target in "${targets[@]}"; do
               time cargo s $target

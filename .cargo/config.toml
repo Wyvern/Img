@@ -720,6 +720,7 @@ rustflags = ["-Clink-arg=-lbcryptprimitives","-Clink-arg=-lunwind"]
 
 [target.armv7-rtems-eabihf]
 linker = "rte/arm-rtems6-gcc"
+# -qnolinkcmds
 rustflags = [
     "-C", "link-arg=-qrtems",
     "-C", "link-arg=-mthumb",
