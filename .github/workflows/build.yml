@@ -42,6 +42,7 @@ jobs:
           uses: ./.github/actions/targets
           with:
             targets: |
+              armv7-rtems-eabihf
 
         - name: Build Release
           env:
@@ -53,8 +54,22 @@ jobs:
             source .github/scripts/util.sh
             targets_from_env
 
+            mkdir ~/rtems
+
+            curl -fsSL https://ftp.rtems.org/pub/rtems/releases/6/6.3/sources/rtems-source-builder-6.3.tar.xz | tar -xJ
+
+            cd rtems-source-builder-6.3/rtems
+
+            ../source-builder/sb-set-builder \
+                --prefix="$HOME/rtems/6.3" \
+                6/rtems-arm
+
+            ../source-builder/sb-set-builder \
+                --prefix="$HOME/rtems/6.3" \
+                bsps/xilinx_zynq_a9_qemu
+
             for entry in "${targets[@]}"; do
-              time cargo s $target
+              time cargo s $target --config "target.${target}.linker='$HOME/rtems/6.3/bin/arm-rtems6-gcc'"
             done
 
         - name: Upload release binaries
