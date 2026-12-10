@@ -59,7 +59,7 @@ jobs:
                   --with-rtems-bsp=arm/xilinx_zynq_a9_qemu \
                   --with-rtems-tests=no \
                   6/rtems-kernel >/dev/null
-
+              source .github/scripts/util.sh
               push_docker ~/rtems ${IMAGE}:rtems-${RTEMS} rtems
             fi
 
