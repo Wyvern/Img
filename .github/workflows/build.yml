@@ -80,7 +80,9 @@ jobs:
             source .github/scripts/util.sh
             targets_from_env
 
-            BSP_LIB=/home/runner/rtems/6.3/arm-rtems6/xilinx_zynq_a9_qemu/lib
+            {
+              time waitfor ~/rtems.finish
+              BSP_LIB=/home/runner/rtems/6.3/arm-rtems6/xilinx_zynq_a9_qemu/lib
             NM=/home/runner/rtems/6.3/bin/arm-rtems6-nm
             ls -lah "$BSP_LIB"
             find "$BSP_LIB" -maxdepth 1 -type f -print
@@ -90,6 +92,8 @@ jobs:
                grep -E '[[:space:]]poll$' || true
 
               exit
+            }
+
 
             ln -sf $HOME/rtems/${RTEMS}/bin rte
             BSP_LIB=$HOME/rtems/${RTEMS}/arm-rtems6/xilinx_zynq_a9_qemu/lib
