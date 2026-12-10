@@ -84,12 +84,14 @@ jobs:
               time waitfor ~/rtems.finish
               BSP_LIB=/home/runner/rtems/6.3/arm-rtems6/xilinx_zynq_a9_qemu/lib
             NM=/home/runner/rtems/6.3/bin/arm-rtems6-nm
-            ls -lah "$BSP_LIB"
-            find "$BSP_LIB" -maxdepth 1 -type f -print
 
-            find "$BSP_LIB" -maxdepth 1 -type f -name '*.a' -exec \
-               "$NM" -A --defined-only {} + |
-               grep -E '[[:space:]]poll$' || true
+            for archive in librtemscpu.a librtemsbsp.a librtemsdefaultconfig.a; do
+                echo "=== $archive: defined poll ==="
+                "$NM" -A --defined-only "$BSP_LIB/$archive" | grep -w poll || echo "Not defined"
+
+                echo "=== $archive: referenced poll ==="
+                "$NM" -A "$BSP_LIB/$archive" | grep -E '[[:space:]]U[[:space:]]+poll$' || echo "Not referenced"
+            done
 
               exit
             }
