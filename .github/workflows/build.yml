@@ -82,14 +82,12 @@ jobs:
 
             BSP_LIB=/home/runner/rtems/6.3/arm-rtems6/xilinx_zynq_a9_qemu/lib
             NM=/home/runner/rtems/6.3/bin/arm-rtems6-nm
+            ls -lah "$BSP_LIB"
+            find "$BSP_LIB" -maxdepth 1 -type f -print
 
-            "$NM" -A --defined-only "$BSP_LIB"/*.a |
-                grep -E '[[:space:]]poll$' || true
-
-            "$NM" -A "$BSP_LIB"/*.a |
-                grep -E '[[:space:]]poll$' || true
-
-            printf '%s\n' "$BSP_LIB"/*.a
+            find "$BSP_LIB" -maxdepth 1 -type f -name '*.a' -exec \
+               "$NM" -A --defined-only {} + |
+               grep -E '[[:space:]]poll$' || true
 
               exit
 
