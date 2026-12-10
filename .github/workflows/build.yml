@@ -82,7 +82,7 @@ jobs:
 
             ln -sf $HOME/rtems/${RTEMS}/bin rte
 
-            for entry in "${targets[@]}"; do
+            for target in "${targets[@]}"; do
               time cargo s $target
             done
 
