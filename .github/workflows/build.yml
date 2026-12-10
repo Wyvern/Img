@@ -83,17 +83,11 @@ jobs:
             BSP_LIB=/home/runner/rtems/6.3/arm-rtems6/xilinx_zynq_a9_qemu/lib
             GCC=/home/runner/rtems/6.3/bin/arm-rtems6-gcc
 
-            LIBC=$("$GCC" -print-file-name=libc.a)
-
-            echo "libc: $LIBC"
-
-            /home/runner/rtems/6.3/bin/arm-rtems6-nm -A --defined-only \
-              "$BSP_LIB"/*.a "$LIBC" |
-              grep -E '[[:space:]]poll$'
-
-              /home/runner/rtems/6.3/bin/arm-rtems6-nm -A "$BSP_LIB"/*.a "$LIBC" |
-                grep -E '[[:space:]]poll$'
-                exit
+            find /home/runner/rtems/6.3 -type f \
+              \( -name '*-nm' -o -name 'nm' -o -name 'libc.a' \) -print
+              ls -lah /home/runner/rtems/6.3/bin/
+              ls -lah /home/runner/rtems/6.3/arm-rtems6/bin/
+              exit
             ln -sf $HOME/rtems/${RTEMS}/bin rte
             BSP_LIB=$HOME/rtems/${RTEMS}/arm-rtems6/xilinx_zynq_a9_qemu/lib
 
