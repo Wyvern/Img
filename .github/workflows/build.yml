@@ -85,16 +85,8 @@ jobs:
               RTEMS=/home/runner/rtems/6.3
               NM="$RTEMS/bin/arm-rtems6-nm"
 
-              find "$RTEMS/arm-rtems6/lib" -type f -name libc.a \
-                  -exec "$NM" -A --defined-only {} + |
-                  grep -E '[[:space:]]poll$' || true
-                  grep -n 'poll(' \
-                      "$RTEMS/arm-rtems6/include/poll.h" \
-                      "$RTEMS/arm-rtems6/include/sys/poll.h" \
-                      "$RTEMS/arm-rtems6/lib/thumb/armv7-a+simd/hard/include/poll.h" \
-                      "$RTEMS/arm-rtems6/lib/thumb/armv7-a+simd/hard/include/sys/poll.h" \
-                      2>/dev/null
-
+             find /home/runner/rtems -type f \
+                 \( -name 'poll.c' -o -name '*poll*.c' \) -print
 
               exit
             }
