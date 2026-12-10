@@ -722,10 +722,11 @@ rustflags = ["-Clink-arg=-lbcryptprimitives","-Clink-arg=-lunwind"]
 linker = "rte/arm-rtems6-gcc"
 # -qnolinkcmds
 rustflags = [
-    "-C", "link-arg=-qrtems",
-    "-C", "link-arg=-mthumb",
-    "-C", "link-arg=-march=armv7-a",
-    "-C", "link-arg=-mfpu=neon",
-    "-C", "link-arg=-mfloat-abi=hard",
-    "-C", "link-arg=-mtune=cortex-a9",
+    "-Clink-arg=-qrtems",
+    "-Clink-arg=-lrtemsdefaultconfig",
+    "-Clink-arg=-mthumb",
+    "-Clink-arg=-march=armv7-a",
+    "-Clink-arg=-mfpu=neon",
+    "-Clink-arg=-mfloat-abi=hard",
+    "-Clink-arg=-mtune=cortex-a9",
 ]
