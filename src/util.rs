@@ -221,7 +221,12 @@ pub fn terminal_input(o: &mut io::StdoutLock) -> Mode {
             }
             all(
                 unix,
-                not(any(target_os = "espidf", target_os = "nuttx", target_os = "vita"))
+                not(any(
+                    target_os = "espidf",
+                    target_os = "nuttx",
+                    target_os = "vita",
+                    target_os = "rtems"
+                ))
             ) => {
                 fn begin_raw_mode(fd: os::raw::c_int, mut old: mem::MaybeUninit<libc::termios>) {
                     unsafe {
