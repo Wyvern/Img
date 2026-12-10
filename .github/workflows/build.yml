@@ -83,23 +83,17 @@ jobs:
             {
               time waitfor ~/rtems.finish
               RTEMS=/home/runner/rtems/6.3
-              GCC="$RTEMS/bin/arm-rtems6-gcc"
               NM="$RTEMS/bin/arm-rtems6-nm"
 
-              ABI_FLAGS=(-mthumb -march=armv7-a -mfpu=neon -mfloat-abi=hard -mtune=cortex-a9)
-
-              echo "=== Selected multilib ==="
-              "$GCC" "${ABI_FLAGS[@]}" -print-multi-directory
-
-              echo "=== Selected libc ==="
-              libc=$("$GCC" "${ABI_FLAGS[@]}" -print-file-name=libc.a)
-              echo "$libc"
-
-              echo "=== poll definition in selected libc ==="
-              "$NM" -A --defined-only "$libc" | grep -E '[[:space:]]poll$' || true
-
-              echo "=== poll references in selected libc ==="
-              "$NM" -A "$libc" | grep -E '[[:space:]]U[[:space:]]+poll$' || true
+              find "$RTEMS/arm-rtems6/lib" -type f -name libc.a \
+                  -exec "$NM" -A --defined-only {} + |
+                  grep -E '[[:space:]]poll$' || true
+                  grep -n 'poll(' \
+                      "$RTEMS/arm-rtems6/include/poll.h" \
+                      "$RTEMS/arm-rtems6/include/sys/poll.h" \
+                      "$RTEMS/arm-rtems6/lib/thumb/armv7-a+simd/hard/include/poll.h" \
+                      "$RTEMS/arm-rtems6/lib/thumb/armv7-a+simd/hard/include/sys/poll.h" \
+                      2>/dev/null
 
 
               exit
