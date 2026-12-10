@@ -81,7 +81,9 @@ jobs:
             targets_from_env
 
             ln -sf $HOME/rtems/${RTEMS}/bin rte
-
+            find "$HOME/rtems/${RTEMS}/arm-rtems6" \
+                -name 'start.o' -o -name 'linkcmds'
+            rte/arm-rtems6-gcc -dumpspecs | grep -A5 -B5 startfile
             for target in "${targets[@]}"; do
               time cargo s $target
             done
