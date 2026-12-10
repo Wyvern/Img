@@ -720,4 +720,10 @@ rustflags = ["-Clink-arg=-lbcryptprimitives","-Clink-arg=-lunwind"]
 
 [target.armv7-rtems-eabihf]
 linker = "rte/arm-rtems6-gcc"
-rustflags = ["-Ctarget-feature=-soft-float"]
+rustflags = [
+    "-C", "link-arg=-mthumb",
+    "-C", "link-arg=-march=armv7-a",
+    "-C", "link-arg=-mfpu=neon",
+    "-C", "link-arg=-mfloat-abi=hard",
+    "-C", "link-arg=-mtune=cortex-a9",
+]
