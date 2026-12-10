@@ -81,7 +81,7 @@ jobs:
             targets_from_env
 
             ln -sf $HOME/rtems/${RTEMS}/bin rte
-            find /home/runner/rtems \( -name start.o -o -name linkcmds \)
+            find /home/runner/rtems \( -name start.o -o -name linkcmds \) -print
 
             for target in "${targets[@]}"; do
               time cargo s $target
