@@ -17,11 +17,14 @@ jobs:
   Test:
       name: Test
       if: ${{ vars.TEST == '1'}}
-      runs-on: ubuntu-26.04
+      runs-on: ubuntu-26.04-arm
 
       permissions:
         contents: write
         packages: write
+
+      env:
+        RTEMS: "6.3"
 
       steps:
         - name: Checkout
@@ -36,6 +39,29 @@ jobs:
           uses: ./.github/actions/toolchain
           # with:
           #   zig: true
+
+        - name: RTEMS cache
+          run: |
+            IMAGE="${IMAGE,,}"
+
+            if digest=$(oras manifest fetch --format go-template --template '{{ (index .content.layers 0).digest }}' "${IMAGE}:rtems-${RTEMS}"); then
+              mkdir ~/rtems && oras blob fetch --output=- "${IMAGE}@${digest}" | tar --zstd -xf - -C ~/rtems && touch ~/rtems.finish &
+            else
+              mkdir ~/rtems
+              curl -fsSL https://ftp.rtems.org/pub/rtems/releases/6/${RTEMS}/sources/rtems-source-builder-${RTEMS}.tar.xz | tar -xJ
+              cd rtems-source-builder-${RTEMS}/rtems
+              ../source-builder/sb-set-builder \
+                  --prefix="$HOME/rtems/${RTEMS}" \
+                  6/rtems-arm >/dev/null
+              ../source-builder/sb-set-builder \
+                  --prefix="$HOME/rtems/${RTEMS}" \
+                  --target=arm-rtems6 \
+                  --with-rtems-bsp=arm/xilinx_zynq_a9_qemu \
+                  --with-rtems-tests=no \
+                  6/rtems-kernel >/dev/null
+
+              push_docker ~/rtems ${IMAGE}:rtems-${RTEMS} rtems
+            fi
 
         - name: Set targets
           id: targets
@@ -54,22 +80,10 @@ jobs:
             source .github/scripts/util.sh
             targets_from_env
 
-            mkdir ~/rtems
-
-            curl -fsSL https://ftp.rtems.org/pub/rtems/releases/6/6.3/sources/rtems-source-builder-6.3.tar.xz | tar -xJ
-
-            cd rtems-source-builder-6.3/rtems
-
-            ../source-builder/sb-set-builder \
-                --prefix="$HOME/rtems/6.3" \
-                6/rtems-arm
-
-            ../source-builder/sb-set-builder \
-                --prefix="$HOME/rtems/6.3" \
-                bsps/xilinx_zynq_a9_qemu
+            ln -sf $HOME/rtems/${RTEMS}/bin rte
 
             for entry in "${targets[@]}"; do
-              time cargo s $target --config "target.${target}.linker='$HOME/rtems/6.3/bin/arm-rtems6-gcc'"
+              time cargo s $target
             done
 
         - name: Upload release binaries

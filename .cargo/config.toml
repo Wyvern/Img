@@ -717,3 +717,6 @@ rustflags = ["-Ctarget-feature=-soft-float"]
 
 [target.arm64ec-pc-windows-gnullvm]
 rustflags = ["-Clink-arg=-lbcryptprimitives","-Clink-arg=-lunwind"]
+
+[target.armv7-rtems-eabihf]
+linker = "rte/arm-rtems6-gcc"
