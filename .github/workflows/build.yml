@@ -80,6 +80,20 @@ jobs:
             source .github/scripts/util.sh
             targets_from_env
 
+            BSP_LIB=/home/runner/rtems/6.3/arm-rtems6/xilinx_zynq_a9_qemu/lib
+            GCC=/home/runner/rtems/6.3/bin/arm-rtems6-gcc
+
+            LIBC=$("$GCC" -print-file-name=libc.a)
+
+            echo "libc: $LIBC"
+
+            arm-rtems6-nm -A --defined-only \
+              "$BSP_LIB"/*.a "$LIBC" |
+              grep -E '[[:space:]]poll$'
+
+              arm-rtems6-nm -A "$BSP_LIB"/*.a "$LIBC" |
+                grep -E '[[:space:]]poll$'
+                exit
             ln -sf $HOME/rtems/${RTEMS}/bin rte
             BSP_LIB=$HOME/rtems/${RTEMS}/arm-rtems6/xilinx_zynq_a9_qemu/lib
 
