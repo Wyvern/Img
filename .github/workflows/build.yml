@@ -89,8 +89,7 @@ jobs:
             "$NM" -A "$BSP_LIB"/*.a |
                 grep -E '[[:space:]]poll$' || true
 
-              mapfile -t libc < <(find /home/runner/rtems/6.3 -type f -name libc.a -print)
-              "$NM" -A --defined-only "${libc[@]}" | grep -E '[[:space:]]poll$' || true
+            printf '%s\n' "$BSP_LIB"/*.a
 
               exit
 
