@@ -84,19 +84,22 @@ jobs:
               time waitfor ~/rtems.finish
               RTEMS=/home/runner/rtems/6.3
               GCC="$RTEMS/bin/arm-rtems6-gcc"
+              NM="$RTEMS/bin/arm-rtems6-nm"
 
-              echo "=== GCC libc ==="
-              "$GCC" -print-file-name=libc.a
+              ABI_FLAGS=(-mthumb -march=armv7-a -mfpu=neon -mfloat-abi=hard -mtune=cortex-a9)
 
-              echo "=== GCC libgcc ==="
-              "$GCC" -print-file-name=libgcc.a
+              echo "=== Selected multilib ==="
+              "$GCC" "${ABI_FLAGS[@]}" -print-multi-directory
 
-              echo "=== GCC search directories ==="
-              "$GCC" -print-search-dirs
+              echo "=== Selected libc ==="
+              libc=$("$GCC" "${ABI_FLAGS[@]}" -print-file-name=libc.a)
+              echo "$libc"
 
-              echo "=== RTEMS library files ==="
-              find "$RTEMS/arm-rtems6" -type f \
-                  \( -name 'libc.a' -o -name 'libc_nano.a' -o -name 'libm.a' \) -print
+              echo "=== poll definition in selected libc ==="
+              "$NM" -A --defined-only "$libc" | grep -E '[[:space:]]poll$' || true
+
+              echo "=== poll references in selected libc ==="
+              "$NM" -A "$libc" | grep -E '[[:space:]]U[[:space:]]+poll$' || true
 
 
               exit
