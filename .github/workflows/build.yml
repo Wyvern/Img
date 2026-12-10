@@ -82,21 +82,16 @@ jobs:
 
             {
               time waitfor ~/rtems.finish
-              RTEMS=/home/runner/rtems/6.3
-              NM="$RTEMS/bin/arm-rtems6-nm"
-
-             find /home/runner/rtems -type f \
-                 \( -name 'poll.c' -o -name '*poll*.c' \) -print
-
-              exit
+              ln -sf $HOME/rtems/${RTEMS}/bin rte
+              BSP_LIB=$HOME/rtems/${RTEMS}/arm-rtems6/xilinx_zynq_a9_qemu/lib
+              target=armv7-rtems-eabihf
+              time cargo s $target --config "target.${target}.rustflags = ['-Clink-arg=-B${BSP_LIB}']"
             }
 
-
-            ln -sf $HOME/rtems/${RTEMS}/bin rte
-            BSP_LIB=$HOME/rtems/${RTEMS}/arm-rtems6/xilinx_zynq_a9_qemu/lib
+            exit
 
             for target in "${targets[@]}"; do
-              time cargo s $target --config "target.${target}.rustflags = ['-Clink-arg=-B${BSP_LIB}']"
+              time cargo s $target
             done
 
         - name: Upload release binaries
