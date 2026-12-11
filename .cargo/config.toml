@@ -728,4 +728,5 @@ rustflags = [
     "-Clink-arg=-mfpu=neon",
     "-Clink-arg=-mfloat-abi=hard",
     "-Clink-arg=-mtune=cortex-a9",
+    "-Wl,--trace-symbol=poll"
 ]

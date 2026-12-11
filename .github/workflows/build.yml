@@ -82,13 +82,6 @@ jobs:
 
             {
               time waitfor ~/rtems.finish
-              NM=/home/runner/rtems/6.3/bin/arm-rtems6-nm
-
-              find /home/runner/rtems/6.3 -name '*.a' -print0 |
-                xargs -0 "$NM" -A --undefined-only 2>/dev/null |
-                grep -E '[[:space:]]U[[:space:]]+(_?poll)$'
-
-                exit
               ln -sf $HOME/rtems/${RTEMS}/bin rte
               BSP_LIB=$HOME/rtems/${RTEMS}/arm-rtems6/xilinx_zynq_a9_qemu/lib
               target=armv7-rtems-eabihf
