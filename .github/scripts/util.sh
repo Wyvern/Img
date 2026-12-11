@@ -34,11 +34,25 @@ cr()
 
 docker_linker() {
   local linker="$1" image="$2" exec_cmd="$3" sdk_args=
+
   if [[ "$image" == vitasdk/vitasdk:* ]]; then
-      sdk_args='-v "$PWD/.vitasdk:/usr/local/vitasdk" \
+    sdk_args='-v "$PWD/.vitasdk:/usr/local/vitasdk" \
 -e VITASDK=/usr/local/vitasdk'
   fi
-  cat > "$linker" <<EOF
+
+  if [[ "$image" == *nuttx* ]]; then
+    cat > "$linker" <<EOF
+#!/bin/sh
+exec docker run --rm -q \\
+  -v "\$PWD:\$PWD" \\
+  -w "\$PWD" \\
+  --entrypoint /bin/bash \\
+  "$image" \\
+  -c 'exec aarch64-none-elf-gcc "\$@" -Wl,--start-group "\$PWD"/nuttx/staging/*.a -Wl,--end-group' \\
+  bash "\$@"
+EOF
+  else
+    cat > "$linker" <<EOF
 #!/bin/sh
 exec docker run --rm -q \\
   -v "\$PWD:\$PWD" \\
@@ -46,11 +60,10 @@ exec docker run --rm -q \\
   ${sdk_args:+$sdk_args \\
   }${exec_cmd:+--entrypoint "$exec_cmd" \\
   }"$image" \\
-  "\$@" \\
-  -Wl,--start-group \\
-  /nuttx/staging/*.a \\
-  -Wl,--end-group \\
+  "\$@"
 EOF
+  fi
+
   chmod +x "$linker"
 }
 
