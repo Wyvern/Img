@@ -1381,7 +1381,6 @@ jobs:
             x86_64-unknown-haiku
             aarch64-unknown-nuttx qemu-armv8a:netnsh
             armv7a-nuttx-eabihf qemu-armv7a:nsh
-            thumbv8m.main-nuttx-eabihf gd-xd-w515-eval:nsh
             # aarch64-unknown-serenity
             # x86_64-unknown-serenity
 
