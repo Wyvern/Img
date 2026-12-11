@@ -263,7 +263,7 @@ rustflags = [
   "-Clink-arg=-Wl,--strip-all",
 ]
 
-[target.'cfg(all(unix,not(any(target_vendor="apple",target_family="wasm",target_arch="csky",target_os="nuttx"))))']
+[target.'cfg(all(unix,not(any(target_vendor="apple",target_family="wasm",target_arch="csky"))))']
 rustflags = [
   "-Clink-arg=-Wl,--no-eh-frame-hdr"
 ]
@@ -702,7 +702,7 @@ linker = "./zig-cc.sh"
 # rustflags = ["-Crelocation-model=static"]
 
 [target.'cfg(target_os="nuttx")']
-# rustflags = ["-Clinker-flavor=gnu-cc"]
+rustflags = ["-Clinker-flavor=gnu-cc"]
 
 [target.'cfg(target_os="trusty")']
 linker = "trusty-sdk/toolchain/clang/bin/ld.lld"
