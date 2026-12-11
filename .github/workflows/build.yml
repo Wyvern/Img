@@ -1379,6 +1379,10 @@ jobs:
             sparcv9-sun-solaris
             x86_64-pc-solaris
             x86_64-unknown-haiku
+            aarch64-unknown-nuttx qemu-armv8a:netnsh
+            armv7a-nuttx-eabi qemu-armv7a:nsh
+            armv7a-nuttx-eabihf qemu-armv7a:nsh
+            riscv64gc-unknown-nuttx-elf rv-virt:nsh64
             # aarch64-unknown-serenity
             # x86_64-unknown-serenity
 
@@ -1396,20 +1400,39 @@ jobs:
           # /tools/gcc-aarch64-none-elf/bin/aarch64-none-elf-gcc
           # /tools/riscv-none-elf-gcc/bin/riscv-none-elf-gcc
 
-          docker run --rm -q \
+          for entry in "${targets[@]:9:4}"; do
+              read -r target bsp <<< "$entry"
+              docker run --rm -q \
               -v "$PWD:/workspace" \
               -w /workspace/nuttx \
               ghcr.io/apache/nuttx/apache-nuttx-ci-linux:latest \
               bash -c '
                   set -e
-                  ./tools/configure.sh -l qemu-armv8a:netnsh >/dev/null
+                  ./tools/configure.sh -l $bsp >/dev/null
                   sed -i 's/^CONFIG_TLS_NELEM=.*/CONFIG_TLS_NELEM=128/' .config
                   make olddefconfig
                   make -j"$(nproc)" >/dev/null
                   make export
               '
-          docker_linker aarch64-nuttx ghcr.io/apache/nuttx/apache-nuttx-ci-linux:latest aarch64-none-elf-gcc
-          cargo s aarch64-unknown-nuttx --config "target.aarch64-unknown-nuttx.linker='./aarch64-nuttx'"
+              case "$target" in
+                aarch64*-nuttx*)
+                  linker=aarch64-none-elf-gcc
+                  ;;
+                armv*-nuttx*)
+                  linker=arm-none-eabi-gcc
+                  ;;
+                riscv*-nuttx*)
+                  linker=riscv-none-elf-gcc
+                  ;;
+                *)
+                  echo "Unsupported NuttX target: $target" >&2
+                  return 1
+                  ;;
+              esac
+
+              docker_linker $target ghcr.io/apache/nuttx/apache-nuttx-ci-linux:latest $linker
+              cargo s $target --config "target.${target}.linker='./${target}'"
+          done
           exit
           for target in "${targets[@]:0:7}"; do
             time cr $target &
