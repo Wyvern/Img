@@ -1428,7 +1428,7 @@ jobs:
 
             case "$target" in
               aarch64*-nuttx*) linker=aarch64-none-elf-gcc ;;
-              armv*-nuttx*) linker=arm-none-eabi-gcc ;;
+              armv*-nuttx*|thumb*-nuttx*) linker=arm-none-eabi-gcc ;;
               riscv*-nuttx*) linker=riscv-none-elf-gcc ;;
               *)
                 echo "Unsupported NuttX target: $target" >&2
