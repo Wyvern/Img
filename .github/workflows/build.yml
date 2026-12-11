@@ -1403,6 +1403,7 @@ jobs:
               bash -c '
                   set -e
                   ./tools/configure.sh -l qemu-armv8a:netnsh >/dev/null
+                  sed -i 's/^CONFIG_TLS_NELEM=.*/CONFIG_TLS_NELEM=128/' .config
                   make olddefconfig
                   make -j"$(nproc)" >/dev/null
                   make export

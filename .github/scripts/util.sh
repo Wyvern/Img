@@ -48,7 +48,7 @@ exec docker run --rm -q \\
   -w "\$PWD" \\
   --entrypoint /bin/bash \\
   "$image" \\
-  -c 'exec aarch64-none-elf-gcc "\$@" -Wl,--start-group "\$PWD"/nuttx/staging/*.a -Wl,--end-group' \\
+  -c 'exec aarch64-none-elf-gcc "\$@" -Wl,--start-group "\$PWD"/nuttx/staging/*.a -Wl,--end-group -lgcc' \\
   bash "\$@"
 EOF
   else
