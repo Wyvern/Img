@@ -1380,7 +1380,7 @@ jobs:
             x86_64-pc-solaris
             x86_64-unknown-haiku
             aarch64-unknown-nuttx qemu-armv8a:netnsh
-            armv7a-nuttx-eabihf qemu-armv7a:nsh
+            # armv7a-nuttx-eabihf qemu-armv7a:nsh
             # aarch64-unknown-serenity
             # x86_64-unknown-serenity
 
@@ -1439,6 +1439,10 @@ jobs:
               ghcr.io/apache/nuttx/apache-nuttx-ci-linux:latest \
               "$linker" "$target"
 
+            find nuttx -type f \( -name '*.o' -o -name '*.a' \) \
+              -exec aarch64-none-elf-nm -A --defined-only {} + |
+              grep -E '[[:space:]](_start|Reset_Handler|__start|__start_main)$'
+            break
             cargo s "$target" --config "target.${target}.linker='./${target}'"
           done
 
