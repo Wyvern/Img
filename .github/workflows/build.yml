@@ -1398,7 +1398,7 @@ jobs:
           # /tools/gcc-aarch64-none-elf/bin/aarch64-none-elf-gcc
           # /tools/riscv-none-elf-gcc/bin/riscv-none-elf-gcc
 
-          for entry in "${targets[@]:10:1}"; do
+          for entry in "${targets[@]:8:2}"; do
             read -r target bsp <<< "$entry"
 
             docker run --rm -q \
