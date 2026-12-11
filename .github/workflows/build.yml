@@ -1400,7 +1400,7 @@ jobs:
           # /tools/gcc-aarch64-none-elf/bin/aarch64-none-elf-gcc
           # /tools/riscv-none-elf-gcc/bin/riscv-none-elf-gcc
 
-          for entry in "${targets[@]:10:2}"; do
+          for entry in "${targets[@]:9:2}"; do
             read -r target bsp <<< "$entry"
 
             docker run --rm -q \
@@ -1418,7 +1418,7 @@ jobs:
 
                 make olddefconfig
                 make -j"$(nproc)" >/dev/null
-                make export
+                make export >/dev/null
               ' bash "$bsp"
 
             case "$target" in
