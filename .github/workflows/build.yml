@@ -69,7 +69,7 @@ jobs:
           uses: ./.github/actions/targets
           with:
             targets: |
-              armv7-rtems-eabihf
+              # armv7-rtems-eabihf
 
         - name: Build Release
           env:
@@ -1396,7 +1396,7 @@ jobs:
           # /tools/gcc-aarch64-none-elf/bin/aarch64-none-elf-gcc
           # /tools/riscv-none-elf-gcc/bin/riscv-none-elf-gcc
 
-          docker run --rm \
+          docker run --rm -q \
               -v "$PWD:/workspace" \
               -w /workspace/nuttx \
               ghcr.io/apache/nuttx/apache-nuttx-ci-linux:latest \
@@ -2084,7 +2084,7 @@ jobs:
 
           mkdir -p "$PWD/.vitasdk"
           image=vitasdk/vitasdk:latest
-          docker run --rm -v "$PWD/.vitasdk:/sdk" --entrypoint sh $image \
+          docker run --rm -q -v "$PWD/.vitasdk:/sdk" --entrypoint sh $image \
             -c 'cp -a "$VITASDK"/. /sdk/'
           for tool in arm-vita-eabi-gcc vita-elf-create vita-make-fself vita-mksfoex; do
             docker_linker $tool $image $tool

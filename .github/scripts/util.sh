@@ -40,7 +40,7 @@ docker_linker() {
   fi
   cat > "$linker" <<EOF
 #!/bin/sh
-exec docker run --rm \\
+exec docker run --rm -q \\
   -v "\$PWD:\$PWD" \\
   -w "\$PWD" \\
   ${sdk_args:+$sdk_args \\
