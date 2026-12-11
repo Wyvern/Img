@@ -1408,8 +1408,9 @@ jobs:
               -w /workspace/nuttx \
               ghcr.io/apache/nuttx/apache-nuttx-ci-linux:latest \
               bash -c '
+                set -e
+                make distclean >/dev/null
                 ./tools/configure.sh -l "$1" >/dev/null
-
                 if grep -q "^CONFIG_TLS_NELEM=" .config; then
                   sed -i "s/^CONFIG_TLS_NELEM=.*/CONFIG_TLS_NELEM=128/" .config
                 else
@@ -1419,18 +1420,17 @@ jobs:
                 make olddefconfig
                 make -j"$(nproc)" >/dev/null
                 make export >/dev/null
-              ' bash "$bsp"
+
+                dir="/workspace/nuttx/$2"
+                rm -rf "$dir"
+                mkdir -p "$dir"
+                cp -a staging/. "$dir/"
+              ' bash "$bsp" "$target"
 
             case "$target" in
-              aarch64*-nuttx*)
-                linker=aarch64-none-elf-gcc
-                ;;
-              armv*-nuttx*)
-                linker=arm-none-eabi-gcc
-                ;;
-              riscv*-nuttx*)
-                linker=riscv-none-elf-gcc
-                ;;
+              aarch64*-nuttx*) linker=aarch64-none-elf-gcc ;;
+              armv*-nuttx*) linker=arm-none-eabi-gcc ;;
+              riscv*-nuttx*) linker=riscv-none-elf-gcc ;;
               *)
                 echo "Unsupported NuttX target: $target" >&2
                 return 1
@@ -1439,12 +1439,13 @@ jobs:
 
             docker_linker "./$target" \
               ghcr.io/apache/nuttx/apache-nuttx-ci-linux:latest \
-              "$linker"
+              "$linker" "$target"
 
             cargo s "$target" --config "target.${target}.linker='./${target}'"
           done
 
           exit
+
           for target in "${targets[@]:0:7}"; do
             time cr $target &
           done

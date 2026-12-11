@@ -33,7 +33,7 @@ cr()
 }
 
 docker_linker() {
-  local linker="$1" image="$2" exec_cmd="$3" sdk_args=
+  local linker="$1" image="$2" exec_cmd="$3" target="${4:-}" sdk_args=
 
   if [[ "$image" == vitasdk/vitasdk:* ]]; then
     sdk_args='-v "$PWD/.vitasdk:/usr/local/vitasdk" \
@@ -41,6 +41,9 @@ docker_linker() {
   fi
 
   if [[ "$image" == *nuttx* ]]; then
+    local staging="staging"
+    [[ -n "$target" ]] && staging="$target"
+
     cat > "$linker" <<EOF
 #!/bin/sh
 exec docker run --rm -q \\
@@ -48,7 +51,7 @@ exec docker run --rm -q \\
   -w "\$PWD" \\
   --entrypoint /bin/bash \\
   "$image" \\
-  -c 'exec $exec_cmd "\$@" -nostartfiles -Wl,--start-group "\$PWD"/nuttx/staging/*.a -Wl,--end-group -lgcc' \\
+  -c 'exec $exec_cmd "\$@" -nostartfiles -Wl,--start-group "\$PWD"/nuttx/$staging/*.a -Wl,--end-group -lgcc' \\
   bash "\$@"
 EOF
   else
