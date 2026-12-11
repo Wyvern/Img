@@ -46,7 +46,10 @@ exec docker run --rm -q \\
   ${sdk_args:+$sdk_args \\
   }${exec_cmd:+--entrypoint "$exec_cmd" \\
   }"$image" \\
-  "\$@"
+  "\$@" \\
+  -Wl,--start-group \\
+  /nuttx/staging/*.a \\
+  -Wl,--end-group \\
 EOF
   chmod +x "$linker"
 }
