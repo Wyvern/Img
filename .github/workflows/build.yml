@@ -1341,7 +1341,7 @@ jobs:
           fi
 
       - name: Nuttx docker image and repo clone
-        if: false
+        # if: false
         run: |
           docker pull ghcr.io/apache/nuttx/apache-nuttx-ci-linux:latest &>/dev/null &
           {
@@ -1396,23 +1396,20 @@ jobs:
           # /tools/gcc-aarch64-none-elf/bin/aarch64-none-elf-gcc
           # /tools/riscv-none-elf-gcc/bin/riscv-none-elf-gcc
 
-          # docker run --rm \
-          #     -v "$PWD:/workspace" \
-          #     -w /workspace/nuttx \
-          #     ghcr.io/apache/nuttx/apache-nuttx-ci-linux:latest \
-          #     bash -c '
-          #         set -e
-          #         ./tools/configure.sh -l qemu-armv8a:netnsh_smp >/dev/null
-          #         kconfig-tweak --file .config --enable CONFIG_FS_LARGEFILE
-          #         kconfig-tweak --file .config --disable CONFIG_LIBC_MUTEX_BACKTRACE
-          #         kconfig-tweak --file .config --set-val CONFIG_TLS_NELEM 16
-          #         kconfig-tweak --file .config --enable CONFIG_DEV_URANDOM
-          #         make olddefconfig
-          #         make -j"$(nproc)" >/dev/null
-          #     '
-          # docker_linker aarch64-nuttx ghcr.io/apache/nuttx/apache-nuttx-ci-linux:latest aarch64-none-elf-gcc
-          # cargo s aarch64-unknown-nuttx --config "target.aarch64-unknown-nuttx.linker='./aarch64-nuttx'"
-
+          docker run --rm \
+              -v "$PWD:/workspace" \
+              -w /workspace/nuttx \
+              ghcr.io/apache/nuttx/apache-nuttx-ci-linux:latest \
+              bash -c '
+                  set -e
+                  ./tools/configure.sh -l qemu-armv8a:netnsh >/dev/null
+                  make olddefconfig
+                  make -j"$(nproc)" >/dev/null
+                  make export
+              '
+          docker_linker aarch64-nuttx ghcr.io/apache/nuttx/apache-nuttx-ci-linux:latest aarch64-none-elf-gcc
+          cargo s aarch64-unknown-nuttx --config "target.aarch64-unknown-nuttx.linker='./aarch64-nuttx'"
+          exit
           for target in "${targets[@]:0:7}"; do
             time cr $target &
           done
