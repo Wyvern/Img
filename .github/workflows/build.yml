@@ -1381,7 +1381,7 @@ jobs:
             x86_64-unknown-haiku
             aarch64-unknown-nuttx qemu-armv8a:netnsh
             armv7a-nuttx-eabihf qemu-armv7a:nsh
-            riscv32imafc-unknown-nuttx-elf rv-virt:nsh
+            thumbv8m.main-nuttx-eabihf gd-xd-w515-eval:nsh
             # aarch64-unknown-serenity
             # x86_64-unknown-serenity
 
@@ -1399,7 +1399,7 @@ jobs:
           # /tools/gcc-aarch64-none-elf/bin/aarch64-none-elf-gcc
           # /tools/riscv-none-elf-gcc/bin/riscv-none-elf-gcc
 
-          for entry in "${targets[@]:8:3}"; do
+          for entry in "${targets[@]:10:1}"; do
             read -r target bsp <<< "$entry"
 
             docker run --rm -q \
