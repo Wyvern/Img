@@ -1418,10 +1418,6 @@ jobs:
                 make -j"$(nproc)" >/dev/null
                 make export >/dev/null
 
-                find . -type f \( -name "*.o" -o -name "*.a" \) \
-                  -exec aarch64-none-elf-nm -A --defined-only {} + |
-                  grep -E "[[:space:]](_start|Reset_Handler|__start|__start_main)$" || true
-
                 dir="/workspace/nuttx/$2"
                 rm -rf "$dir"
                 mkdir -p "$dir"
@@ -1441,7 +1437,7 @@ jobs:
             docker_linker "./$target" \
               ghcr.io/apache/nuttx/apache-nuttx-ci-linux:latest \
               "$linker" "$target"
-            break
+
             cargo s "$target" --config "target.${target}.linker='./${target}'"
           done
 
