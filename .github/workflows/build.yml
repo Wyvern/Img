@@ -351,7 +351,7 @@ jobs:
 
           mv .cargo/config.toml .cargo/config.toml.bak
 
-          s=(b -q --profile src -Zbuild-std=std,panic_abort --target)
+          s=(b -q --profile src -Zbuild-std=std,proc_macro,panic_abort --target)
           for target in "${targets[@]:3}"; do
             time cargo +esp "${s[@]}" "$target" -Fespidf --config ".cargo/espidf.toml" &
           done
@@ -440,7 +440,7 @@ jobs:
           targets_from_env
 
           cb() {
-            cargo build -q --profile src -Zbuild-std=std,panic_abort --target "$@"
+            cargo build -q --profile src -Zbuild-std=std,proc_macro,panic_abort --target "$@"
           }
 
           for target in "${targets[@]:0:4}"; do
@@ -2125,7 +2125,7 @@ jobs:
           export PATH="$VITASDK/bin:$PWD:$PATH"
           target=${targets[9]}
           set -x
-          time cargo vita build vpk -q --profile src -Zbuild-std=std,panic_abort --target $target --config "target.$target.linker='./arm-vita-eabi-gcc'"
+          time cargo vita build vpk -q --profile src -Zbuild-std=std,proc_macro,panic_abort --target $target --config "target.$target.linker='./arm-vita-eabi-gcc'"
           } &
 
           # time waitfor ~/l4re.finish
