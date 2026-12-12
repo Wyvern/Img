@@ -974,10 +974,10 @@ jobs:
         run: |
           IMAGE="${IMAGE,,}"
 
-          docker pull kraftkit.sh/base:latest >/dev/null && touch ~/kraft.finish &
+          docker pull -q kraftkit.sh/base:latest >/dev/null && touch ~/kraft.finish &
 
           if docker manifest inspect "$IMAGE:hurd-i686" &>/dev/null; then
-            docker pull "$IMAGE:hurd-i686" &>/dev/null && touch ~/hurd.finish &
+            docker pull -q "$IMAGE:hurd-i686" >/dev/null && touch ~/hurd.finish &
           else
             mkdir hurd
             cd hurd
@@ -1174,7 +1174,7 @@ jobs:
           IMAGE="${IMAGE,,}"
 
           if docker manifest inspect "$IMAGE:serenity-toolchain" &>/dev/null; then
-              docker pull "$IMAGE:serenity-toolchain" &>/dev/null &
+              docker pull -q "$IMAGE:serenity-toolchain" >/dev/null &
           else
               mkdir serenity
               cd serenity
@@ -1194,7 +1194,7 @@ jobs:
           IMAGE="${IMAGE,,}"
 
           if docker manifest inspect "$IMAGE:haiku-cross" &>/dev/null; then
-              docker pull "$IMAGE:haiku-cross" &>/dev/null &
+              docker pull -q "$IMAGE:haiku-cross" >/dev/null &
           else
               mkdir -p haiku
 
@@ -1256,7 +1256,7 @@ jobs:
 
           for target in ${targets[@]}; do
             CROSS_IMAGE=ghcr.io/cross-rs/${target}:main
-            docker pull $CROSS_IMAGE &>/dev/null &
+            docker pull -q $CROSS_IMAGE >/dev/null &
           done
 
       - name: Docker cross-toolchain images
@@ -1271,7 +1271,7 @@ jobs:
 
           for target in "${targets[@]}"; do
             if docker manifest inspect "$IMAGE:$target" &>/dev/null; then
-              docker pull "$IMAGE:$target" &>/dev/null &
+              docker pull -q "$IMAGE:$target" >/dev/null &
             else
               docker buildx build \
                 --platform linux/amd64 \
@@ -1289,7 +1289,7 @@ jobs:
           done
 
           if docker manifest inspect "$IMAGE:sparc64-unknown-netbsd" &>/dev/null; then
-              docker pull "$IMAGE:sparc64-unknown-netbsd" &>/dev/null &
+              docker pull -q "$IMAGE:sparc64-unknown-netbsd" >/dev/null &
           else
               # NetBSD base image required by docker/netbsd.Dockerfile
               docker buildx build \
@@ -1322,7 +1322,7 @@ jobs:
           fi
 
           if docker manifest inspect "$IMAGE:sparc64-unknown-openbsd" &>/dev/null; then
-              docker pull "$IMAGE:sparc64-unknown-openbsd" &>/dev/null &
+              docker pull -q "$IMAGE:sparc64-unknown-openbsd" >/dev/null &
           else
               # OpenBSD final image
               docker buildx build \
@@ -1342,7 +1342,7 @@ jobs:
 
       - name: Nuttx docker image and repo clone
         run: |
-          docker pull ghcr.io/apache/nuttx/apache-nuttx-ci-linux:latest &>/dev/null &
+          docker pull -q ghcr.io/apache/nuttx/apache-nuttx-ci-linux:latest >/dev/null &
           {
             git clone --depth=1 https://github.com/apache/nuttx.git
             git clone --depth=1 https://github.com/apache/nuttx-apps.git apps
