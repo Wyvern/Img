@@ -51,7 +51,7 @@ exec docker run --rm -q \\
   -w "\$PWD" \\
   --entrypoint /bin/bash \\
   "$image" \\
-  -c 'exec $exec_cmd "\$@" "$PWD"/nuttx/arch/arm64/src/crt0.o -Wl,--start-group "\$PWD"/nuttx/$staging/*.a -Wl,--end-group -lgcc' \\
+  -c 'exec $exec_cmd "\$@" -nostartfiles "$PWD"/nuttx/arch/arm64/src/crt0.o -Wl,--start-group "\$PWD"/nuttx/$staging/*.a -Wl,--end-group -lgcc' \\
   bash "\$@"
 EOF
   else
