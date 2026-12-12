@@ -1441,8 +1441,7 @@ jobs:
             cargo s "$target" --config "target.${target}.linker='./${target}'"
             } &
           done
-          wait
-          exit
+
           for target in "${targets[@]:0:7}"; do
             time cr $target &
           done
