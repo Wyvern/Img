@@ -1399,7 +1399,7 @@ jobs:
 
           for entry in "${targets[@]:8:1}"; do
             read -r target bsp <<< "$entry"
-
+            {
             docker run --rm -q \
               -v "$PWD:/workspace" \
               -w /workspace/nuttx \
@@ -1439,10 +1439,10 @@ jobs:
               "$linker" "$target"
 
             cargo s "$target" --config "target.${target}.linker='./${target}'"
+            } &
           done
-
+          wait
           exit
-
           for target in "${targets[@]:0:7}"; do
             time cr $target &
           done
