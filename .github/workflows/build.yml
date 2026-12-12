@@ -1418,9 +1418,9 @@ jobs:
                 make -j"$(nproc)" >/dev/null
                 make export >/dev/null
 
-                find nuttx -type f \( -name '*.o' -o -name '*.a' \) \
+                find . -type f \( -name '*.o' -o -name '*.a' \) \
                 -exec aarch64-none-elf-nm -A --defined-only {} + |
-                grep -E '[[:space:]](_start|Reset_Handler|__start|__start_main)$'
+                grep -E '[[:space:]](_start|Reset_Handler|__start|__start_main)$' || true
 
                 dir="/workspace/nuttx/$2"
                 rm -rf "$dir"
