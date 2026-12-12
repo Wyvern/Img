@@ -156,6 +156,7 @@ fine-grain-locking = true
 any-build-script-metadata = true
 json-target-spec = true
 term-graphics = true
+shared-object-storage = true
 
 [term]
 graphics = true
