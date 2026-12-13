@@ -24,23 +24,41 @@ waitfor() {
         }
     sleep 1
   done
+  printf '\033[1;32mFinished waiting for: \033[93m%s\033[0m \033[1;32min %ds\033[0m\n' "$*" "$((SECONDS - start))"
   { set -x; } &>/dev/null
 }
 
 cr()
 {
-  cross build -q --profile src -Zbuild-std=std,panic_abort --target "$@"
+  cross build -q --profile src -Zbuild-std=std,proc_macro,panic_abort --target "$@" >/dev/null
 }
 
 docker_linker() {
-  local linker="$1" image="$2" exec_cmd="$3" sdk_args=
+  local linker="$1" image="$2" exec_cmd="$3" target="${4:-}" sdk_args=
+
   if [[ "$image" == vitasdk/vitasdk:* ]]; then
-      sdk_args='-v "$PWD/.vitasdk:/usr/local/vitasdk" \
+    sdk_args='-v "$PWD/.vitasdk:/usr/local/vitasdk" \
 -e VITASDK=/usr/local/vitasdk'
   fi
-  cat > "$linker" <<EOF
+
+  if [[ "$image" == *nuttx* ]]; then
+    local staging="staging"
+    [[ -n "$target" ]] && staging="$target"
+
+    cat > "$linker" <<EOF
 #!/bin/sh
-exec docker run --rm \\
+exec docker run --rm -q \\
+  -v "\$PWD:\$PWD" \\
+  -w "\$PWD" \\
+  --entrypoint /bin/bash \\
+  "$image" \\
+  -c 'exec $exec_cmd "\$@" -nostartfiles -Wl,--start-group "\$PWD"/nuttx/$staging/*.a -Wl,--end-group -lgcc' \\
+  bash "\$@"
+EOF
+  else
+    cat > "$linker" <<EOF
+#!/bin/sh
+exec docker run --rm -q \\
   -v "\$PWD:\$PWD" \\
   -w "\$PWD" \\
   ${sdk_args:+$sdk_args \\
@@ -48,6 +66,8 @@ exec docker run --rm \\
   }"$image" \\
   "\$@"
 EOF
+  fi
+
   chmod +x "$linker"
 }
 
@@ -141,3 +161,10 @@ print(size, "sha256:" + h.hexdigest())
       --media-type application/vnd.oci.image.manifest.v1+json \
       "$image" -
 )
+
+zz() {
+    local target="$1" zig_target="$2"
+    time cargo s "$target" \
+        --config "target.${target%.json}.linker='./zig-cc.sh'" \
+        --config "target.${target%.json}.rustflags = ['-Clink-arg=--target=${zig_target}','-Clink-arg=-Wl,--icf=all']"
+}
