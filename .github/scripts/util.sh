@@ -24,6 +24,7 @@ waitfor() {
         }
     sleep 1
   done
+  printf '\033[1;32mFinished waiting for: \033[93m%s\033[0m \033[1;32min %ds\033[0m\n' "$*" "$((SECONDS - start))"
   { set -x; } &>/dev/null
 }
 

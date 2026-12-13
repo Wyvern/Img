@@ -1470,7 +1470,7 @@ jobs:
     runs-on: ubuntu-26.04-arm
 
     env:
-      FREEBSD: "15.1"
+      FREEBSD: "15.2"
       OPENBSD: "8.0"
       NETBSD: "11.1"
       DFLY: "6.4.2"
