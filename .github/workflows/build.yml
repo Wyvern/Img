@@ -2110,6 +2110,8 @@ jobs:
             wait
           } &
 
+          wait
+
           {
           set +x
           curl -fsSL https://github.com/vita-rust/cargo-vita/releases/download/v0.2.2/cargo-vita-v0.2.2-x86_64-unknown-linux-gnu.tar.gz | tar -xzOf - --wildcards '*/cargo-vita' > "$HOME/.cargo/bin/cargo-vita" && chmod +x "$HOME/.cargo/bin/cargo-vita"
@@ -2126,14 +2128,12 @@ jobs:
           target=${targets[9]}
           set -x
           time cargo vita build vpk -q --profile src -Zbuild-std=std,proc_macro,panic_abort --target $target --config "target.$target.linker='./arm-vita-eabi-gcc'"
-          } &
+          }
 
           # time waitfor ~/l4re.finish
-          # for target in "${targets[@]:13}"; do
+          # for target in "${targets[@]:11}"; do
           #   time cargo s $target &
           # done
-
-          wait
 
       - name: Upload release binaries
         uses: ./.github/actions/upload
