@@ -41,7 +41,7 @@ jobs:
           #   zig: true
 
         - name: RTEMS cache
-          if: false
+          # if: false
           run: |
             IMAGE="${IMAGE,,}"
 
@@ -81,14 +81,14 @@ jobs:
             source .github/scripts/util.sh
             targets_from_env
 
-            # {
-            #   time waitfor ~/rtems.finish
-            #   ln -sf $HOME/rtems/${RTEMS}/bin rte
-            #   BSP_LIB=$HOME/rtems/${RTEMS}/arm-rtems6/xilinx_zynq_a9_qemu/lib
-            #   target=armv7-rtems-eabihf
-            #   time cargo s $target --config "target.${target}.rustflags = ['-Clink-arg=-B${BSP_LIB}']"
-            # }
-
+            {
+              time waitfor ~/rtems.finish
+              ln -sf $HOME/rtems/${RTEMS}/bin rte
+              BSP_LIB=$HOME/rtems/${RTEMS}/arm-rtems6/xilinx_zynq_a9_qemu/lib
+              target=armv7-rtems-eabihf
+              time cargo s $target --config "target.${target}.rustflags = ['-Clink-arg=-B${BSP_LIB}']"
+            }
+            exit
             for target in "${targets[@]}"; do
               time cargo s $target
             done
