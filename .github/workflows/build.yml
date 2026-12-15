@@ -86,9 +86,18 @@ jobs:
               ln -sf $HOME/rtems/${RTEMS}/bin rte
               BSP_LIB=$HOME/rtems/${RTEMS}/arm-rtems6/xilinx_zynq_a9_qemu/lib
               target=armv7-rtems-eabihf
-              ls -lh "$BSP_LIB"
-              ./rte/arm-rtems6-nm -A --defined-only \
-                "$BSP_LIB/librtemscpu.a" | grep poll
+
+              find "$HOME/rtems/6.3" -name '*.a' -print0 |
+                xargs -0 ./rte/arm-rtems6-nm -A --defined-only |
+                grep -E '[[:space:]][TW] poll$'
+
+                LIBC=$(./rte/arm-rtems6-gcc -print-file-name=libc.a)
+                echo "$LIBC"
+                ./rte/arm-rtems6-nm -A --defined-only "$LIBC" | grep poll
+
+                find "$HOME/rtems/6.3" -name '*.pc'
+
+              exit
 
               time cargo s $target --config "target.${target}.rustflags = ['-Clink-arg=-L${BSP_LIB}']"
             }
