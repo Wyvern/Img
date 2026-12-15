@@ -98,11 +98,7 @@ jobs:
                   rustflags+=("-Clink-arg=$flag")
               done
 
-              find "$PWD" "$HOME" -type d \
-                  \( -name cpukit -o -name bsps \) \
-                  -print 2>/dev/null
-                  find target/armv7-rtems-eabihf -type f \
-                      \( -name '*.o' -o -name '*.rlib' \) -print
+              find "$HOME/rtems/6.3" -iname '*bsd*' -o -iname 'libbsd*.a'
 
               time cargo s "$target" --config "target.${target}.rustflags = [$(printf "'%s'," "${rustflags[@]}")'-Clink-arg=-lrtemsdefaultconfig','-Clink-arg=-Wl,--trace-symbol=poll']"
 
