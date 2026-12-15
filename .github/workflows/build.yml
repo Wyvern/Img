@@ -97,7 +97,7 @@ jobs:
                   rustflags+=("-Clink-arg=$flag")
               done
 
-              time cargo s "$target" --config "target.${target}.rustflags = [$(printf "'%s'," "${rustflags[@]}"),'-Clink-arg=-lrtemsdefaultconfig']"
+              time cargo s "$target" --config "target.${target}.rustflags = [$(printf "'%s'," "${rustflags[@]}")'-Clink-arg=-lrtemsdefaultconfig']"
 
             }
             exit
