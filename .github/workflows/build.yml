@@ -655,11 +655,6 @@ jobs:
         run: |
           sudo apt install gcc-arm-linux-gnueabi gcc-arm-linux-gnueabihf -qy &>/dev/null && touch ~/apt.finish &
 
-      - name: Toolchain Setup
-        uses: ./.github/actions/toolchain
-        with:
-          zig: true
-
       - name: RTEMS cache
         run: |
           IMAGE="${IMAGE,,}"
@@ -704,6 +699,11 @@ jobs:
             source "$GITHUB_WORKSPACE/.github/scripts/util.sh"
             push_docker ~/rtems ${IMAGE}:rtems-${RTEMS} rtems
           fi
+
+      - name: Toolchain Setup
+        uses: ./.github/actions/toolchain
+        with:
+          zig: true
 
       - name: Set targets
         id: targets
