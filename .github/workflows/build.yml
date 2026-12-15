@@ -23,9 +23,6 @@ jobs:
         contents: write
         packages: write
 
-      env:
-        RTEMS: "6.3"
-
       steps:
         - name: Checkout
           uses: actions/checkout@v7
@@ -40,58 +37,11 @@ jobs:
           # with:
           #   zig: true
 
-        - name: RTEMS cache
-          # if: false
-          run: |
-            IMAGE="${IMAGE,,}"
-
-            if digest=$(oras manifest fetch --format go-template --template '{{ (index .content.layers 0).digest }}' "${IMAGE}:rtems-${RTEMS}"); then
-              mkdir ~/rtems && oras blob fetch --output=- "${IMAGE}@${digest}" | tar --zstd -xf - -C ~/rtems && touch ~/rtems.finish &
-            else
-              mkdir ~/rtems
-              curl -fsSL https://ftp.rtems.org/pub/rtems/releases/6/${RTEMS}/sources/rtems-source-builder-${RTEMS}.tar.xz | tar -xJ
-              cd rtems-source-builder-${RTEMS}/rtems
-              ../source-builder/sb-set-builder \
-                  --prefix="$HOME/rtems/${RTEMS}" \
-                  6/rtems-arm >/dev/null
-              ../source-builder/sb-set-builder \
-                  --prefix="$HOME/rtems/${RTEMS}" \
-                  --target=arm-rtems6 \
-                  --with-rtems-bsp=arm/xilinx_zynq_a9_qemu \
-                  --with-rtems-tests=no \
-                  6/rtems-kernel >/dev/null
-              cd -
-              RTEMS_PREFIX="$HOME/rtems/${RTEMS}"
-              LIBBSD_SRC="$PWD/rtems-libbsd"
-
-              export PATH="$RTEMS_PREFIX/bin:$PATH"
-
-              git clone --branch 6-freebsd-14 --single-branch \
-                  https://gitlab.rtems.org/rtems/pkg/rtems-libbsd.git \
-                  "$LIBBSD_SRC"
-
-              cd "$LIBBSD_SRC"
-              git submodule update --init rtems_waf
-
-              ./waf configure \
-                  --prefix="$RTEMS_PREFIX" \
-                  --rtems-bsps=arm/xilinx_zynq_a9_qemu \
-                  --buildset=buildset/default.ini >/dev/null
-
-              ./waf -j"$(nproc)" >/dev/null
-              ./waf install >/dev/null
-              cd -
-              touch ~/rtems.finish
-              source "$GITHUB_WORKSPACE/.github/scripts/util.sh"
-              push_docker ~/rtems ${IMAGE}:rtems-${RTEMS} rtems
-            fi
-
         - name: Set targets
           id: targets
           uses: ./.github/actions/targets
           with:
             targets: |
-              # armv7-rtems-eabihf
 
         - name: Build Release
           env:
@@ -103,28 +53,6 @@ jobs:
             source .github/scripts/util.sh
             targets_from_env
 
-            {
-              time waitfor ~/rtems.finish
-              set +x
-              ln -sf $HOME/rtems/${RTEMS}/bin rte
-              BSP_LIB=$HOME/rtems/${RTEMS}/arm-rtems6/xilinx_zynq_a9_qemu/lib
-              target=armv7-rtems-eabihf
-
-              pc=arm-rtems6-xilinx_zynq_a9_qemu
-
-              export PKG_CONFIG_PATH="$HOME/rtems/${RTEMS}/lib/pkgconfig"
-
-              read -ra flags <<< "$(pkg-config --libs "$pc")"
-              rustflags=()
-
-              for flag in "${flags[@]}"; do
-                  rustflags+=("-Clink-arg=$flag")
-              done
-              set -x
-              time cargo s "$target" --config "target.${target}.rustflags = [$(printf "'%s'," "${rustflags[@]}")'-Clink-arg=-lrtemsdefaultconfig','-Clink-arg=-lbsd']"
-
-            }
-            exit
             for target in "${targets[@]}"; do
               time cargo s $target
             done
@@ -712,6 +640,9 @@ jobs:
     if: ${{ vars.TEST != '1' || vars.arm == '1'  }}
     runs-on: ubuntu-26.04-arm
 
+    env:
+        RTEMS: "6.3"
+
     permissions:
       contents: write
       packages: write
@@ -729,6 +660,51 @@ jobs:
         with:
           zig: true
 
+      - name: RTEMS cache
+        run: |
+          IMAGE="${IMAGE,,}"
+
+          if digest=$(oras manifest fetch --format go-template --template '{{ (index .content.layers 0).digest }}' "${IMAGE}:rtems-${RTEMS}"); then
+            mkdir ~/rtems && oras blob fetch --output=- "${IMAGE}@${digest}" | tar --zstd -xf - -C ~/rtems && touch ~/rtems.finish &
+          else
+            mkdir ~/rtems
+            curl -fsSL https://ftp.rtems.org/pub/rtems/releases/6/${RTEMS}/sources/rtems-source-builder-${RTEMS}.tar.xz | tar -xJ
+            cd rtems-source-builder-${RTEMS}/rtems
+            ../source-builder/sb-set-builder \
+                --prefix="$HOME/rtems/${RTEMS}" \
+                6/rtems-arm >/dev/null
+            ../source-builder/sb-set-builder \
+                --prefix="$HOME/rtems/${RTEMS}" \
+                --target=arm-rtems6 \
+                --with-rtems-bsp=arm/xilinx_zynq_a9_qemu \
+                --with-rtems-tests=no \
+                6/rtems-kernel >/dev/null
+            cd -
+            RTEMS_PREFIX="$HOME/rtems/${RTEMS}"
+            LIBBSD_SRC="$PWD/rtems-libbsd"
+
+            export PATH="$RTEMS_PREFIX/bin:$PATH"
+
+            git clone --branch 6-freebsd-14 --single-branch \
+                https://gitlab.rtems.org/rtems/pkg/rtems-libbsd.git \
+                "$LIBBSD_SRC"
+
+            cd "$LIBBSD_SRC"
+            git submodule update --init rtems_waf
+
+            ./waf configure \
+                --prefix="$RTEMS_PREFIX" \
+                --rtems-bsps=arm/xilinx_zynq_a9_qemu \
+                --buildset=buildset/default.ini >/dev/null
+
+            ./waf -j"$(nproc)" >/dev/null
+            ./waf install >/dev/null
+            cd -
+            touch ~/rtems.finish
+            source "$GITHUB_WORKSPACE/.github/scripts/util.sh"
+            push_docker ~/rtems ${IMAGE}:rtems-${RTEMS} rtems
+          fi
+
       - name: Set targets
         id: targets
         uses: ./.github/actions/targets
@@ -744,6 +720,7 @@ jobs:
             thumbv7a-vex-v5
             armeb-unknown-linux-gnueabi armeb-linux-gnusf
             armeb-unknown-linux-musleabi.json armeb-linux-muslsf
+            armv7-rtems-eabihf
 
       - name: Build Release
         env:
@@ -756,14 +733,36 @@ jobs:
           targets_from_env
           time waitfor ~/apt.finish
 
-          for target in "${targets[@]:0:8}"; do
-            time cargo s $target &
-          done
+          # for target in "${targets[@]:0:8}"; do
+          #   time cargo s $target &
+          # done
 
-          for item in "${targets[@]:8}"; do
-            read -r target zig <<< "$item"
-            zz $target $zig &
-          done
+          # for item in "${targets[@]:8}"; do
+          #   read -r target zig <<< "$item"
+          #   zz $target $zig &
+          # done
+
+          {
+              time waitfor ~/rtems.finish
+              set +x
+              ln -sf $HOME/rtems/${RTEMS}/bin rte
+              BSP_LIB=$HOME/rtems/${RTEMS}/arm-rtems6/xilinx_zynq_a9_qemu/lib
+              target="${targets[10]}"
+
+              pc=arm-rtems6-xilinx_zynq_a9_qemu
+
+              export PKG_CONFIG_PATH="$HOME/rtems/${RTEMS}/lib/pkgconfig"
+
+              read -ra flags <<< "$(pkg-config --libs "$pc")"
+              rustflags=()
+
+              for flag in "${flags[@]}"; do
+                  rustflags+=("-Clink-arg=$flag")
+              done
+              set -x
+              time cargo s "$target" --config "target.${target}.rustflags = [$(printf "'%s'," "${rustflags[@]}")'-Clink-arg=-lrtemsdefaultconfig','-Clink-arg=-lbsd']" &
+              wait
+            } &
 
           wait
 
