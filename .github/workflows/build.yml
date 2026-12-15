@@ -60,7 +60,7 @@ jobs:
                   --with-rtems-bsp=arm/xilinx_zynq_a9_qemu \
                   --with-rtems-tests=no \
                   6/rtems-kernel >/dev/null
-
+              cd -
               RTEMS_PREFIX="$HOME/rtems/${RTEMS}"
               LIBBSD_SRC="$PWD/rtems-libbsd"
 
@@ -76,11 +76,11 @@ jobs:
               ./waf configure \
                   --prefix="$RTEMS_PREFIX" \
                   --rtems-bsps=arm/xilinx_zynq_a9_qemu \
-                  --buildset=buildset/default.ini >/dev/null
+                  --buildset=buildset/default.ini
 
               ./waf -j"$(nproc)" >/dev/null
               ./waf install >/dev/null
-              cd ..
+              cd -
               source "$GITHUB_WORKSPACE/.github/scripts/util.sh"
               push_docker ~/rtems ${IMAGE}:rtems-${RTEMS} rtems
             fi
