@@ -60,6 +60,27 @@ jobs:
                   --with-rtems-bsp=arm/xilinx_zynq_a9_qemu \
                   --with-rtems-tests=no \
                   6/rtems-kernel >/dev/null
+
+              RTEMS_PREFIX="$HOME/rtems/${RTEMS}"
+              LIBBSD_SRC="$PWD/rtems-libbsd"
+
+              export PATH="$RTEMS_PREFIX/bin:$PATH"
+
+              git clone --branch 6-freebsd-14 --single-branch \
+                  https://gitlab.rtems.org/rtems/pkg/rtems-libbsd.git \
+                  "$LIBBSD_SRC"
+
+              cd "$LIBBSD_SRC"
+              git submodule update --init rtems_waf
+
+              ./waf configure \
+                  --prefix="$RTEMS_PREFIX" \
+                  --rtems-bsps=arm/xilinx_zynq_a9_qemu \
+                  --buildset=buildset/default.ini >/dev/null
+
+              ./waf -j"$(nproc)" >/dev/null
+              ./waf install >/dev/null
+              cd ..
               source "$GITHUB_WORKSPACE/.github/scripts/util.sh"
               push_docker ~/rtems ${IMAGE}:rtems-${RTEMS} rtems
             fi
@@ -87,26 +108,6 @@ jobs:
               BSP_LIB=$HOME/rtems/${RTEMS}/arm-rtems6/xilinx_zynq_a9_qemu/lib
               target=armv7-rtems-eabihf
 
-              RTEMS_PREFIX="$HOME/rtems/6.3"
-              LIBBSD_SRC="$PWD/rtems-libbsd"
-
-              export PATH="$RTEMS_PREFIX/bin:$PATH"
-
-              git clone --branch 6-freebsd-14 --single-branch \
-                  https://gitlab.rtems.org/rtems/pkg/rtems-libbsd.git \
-                  "$LIBBSD_SRC"
-
-              cd "$LIBBSD_SRC"
-              git submodule update --init rtems_waf
-
-              ./waf configure \
-                  --prefix="$RTEMS_PREFIX" \
-                  --rtems-bsps=arm/xilinx_zynq_a9_qemu \
-                  --buildset=buildset/default.ini
-
-              ./waf -j"$(nproc)"
-              ./waf install
-
               pc=arm-rtems6-xilinx_zynq_a9_qemu
 
               export PKG_CONFIG_PATH="$HOME/rtems/${RTEMS}/lib/pkgconfig"
@@ -118,7 +119,7 @@ jobs:
                   rustflags+=("-Clink-arg=$flag")
               done
 
-              time cargo s "$target" --config "target.${target}.rustflags = [$(printf "'%s'," "${rustflags[@]}")'-Clink-arg=-lrtemsdefaultconfig','-Clink-arg=-lbsd']"
+              time cargo s "$target" --config "target.${target}.rustflags = [$(printf "'%s'," "${rustflags[@]}")'-Clink-arg=-lrtemsdefaultconfig']"
 
             }
             exit
