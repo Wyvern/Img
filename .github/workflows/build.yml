@@ -53,13 +53,13 @@ jobs:
               cd rtems-source-builder-${RTEMS}/rtems
               ../source-builder/sb-set-builder \
                   --prefix="$HOME/rtems/${RTEMS}" \
-                  6/rtems-arm >/dev/null
+                  6/rtems-arm
               ../source-builder/sb-set-builder \
                   --prefix="$HOME/rtems/${RTEMS}" \
                   --target=arm-rtems6 \
                   --with-rtems-bsp=arm/xilinx_zynq_a9_qemu \
                   --with-rtems-tests=no \
-                  6/rtems-kernel >/dev/null
+                  6/rtems-kernel
               cd -
               RTEMS_PREFIX="$HOME/rtems/${RTEMS}"
               LIBBSD_SRC="$PWD/rtems-libbsd"
@@ -78,8 +78,8 @@ jobs:
                   --rtems-bsps=arm/xilinx_zynq_a9_qemu \
                   --buildset=buildset/default.ini
 
-              ./waf -j"$(nproc)" >/dev/null
-              ./waf install >/dev/null
+              ./waf -j"$(nproc)"
+              ./waf install
               cd -
               source "$GITHUB_WORKSPACE/.github/scripts/util.sh"
               push_docker ~/rtems ${IMAGE}:rtems-${RTEMS} rtems
