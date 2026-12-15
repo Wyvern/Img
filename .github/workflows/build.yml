@@ -98,10 +98,12 @@ jobs:
                   rustflags+=("-Clink-arg=$flag")
               done
 
+              RTEMS_SRC="$PWD/rtems-source-builder-6.3/rtems/rtems"
+
               grep -R -nE '(^|[[:space:]])poll[[:space:]]*\(' \
-                      "$RTEMS_SRC/cpukit" \
-                      "$RTEMS_SRC/bsps" \
-                      --include='*.c' --include='*.h'
+                  "$RTEMS_SRC/cpukit" \
+                  "$RTEMS_SRC/bsps" \
+                  --include='*.c' --include='*.h'
 
               find "$HOME/rtems/6.3" \
                   \( -name '*poll*.o' -o -name '*poll*.a' \) -print
