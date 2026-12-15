@@ -98,22 +98,13 @@ jobs:
                   rustflags+=("-Clink-arg=$flag")
               done
 
-              RTEMS_SRC="$PWD/rtems-source-builder-6.3/rtems/rtems"
+              find "$PWD" "$HOME" -type d \
+                  \( -name cpukit -o -name bsps \) \
+                  -print 2>/dev/null
+                  find target/armv7-rtems-eabihf -type f \
+                      \( -name '*.o' -o -name '*.rlib' \) -print
 
-              grep -R -nE '(^|[[:space:]])poll[[:space:]]*\(' \
-                  "$RTEMS_SRC/cpukit" \
-                  "$RTEMS_SRC/bsps" \
-                  --include='*.c' --include='*.h'
-
-              find "$HOME/rtems/6.3" \
-                  \( -name '*poll*.o' -o -name '*poll*.a' \) -print
-                  RTEMS_SRC="$PWD/rtems-source-builder-6.3/rtems/rtems"
-                  find "$HOME/rtems/6.3/arm-rtems6" -name '*.a' -print0 |
-                  while IFS= read -r -d '' archive; do
-                      ./rte/arm-rtems6-nm -A -g --defined-only "$archive" 2>/dev/null
-                  done | grep -E '[[:space:]][TW] poll$'
-              exit
-              time cargo s "$target" --config "target.${target}.rustflags = [$(printf "'%s'," "${rustflags[@]}")'-Clink-arg=-lrtemsdefaultconfig']"
+              time cargo s "$target" --config "target.${target}.rustflags = [$(printf "'%s'," "${rustflags[@]}")'-Clink-arg=-lrtemsdefaultconfig','-Clink-arg=-Wl,--trace-symbol=poll']"
 
             }
             exit
