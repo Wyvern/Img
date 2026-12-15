@@ -105,6 +105,7 @@ jobs:
 
             {
               time waitfor ~/rtems.finish
+              set +x
               ln -sf $HOME/rtems/${RTEMS}/bin rte
               BSP_LIB=$HOME/rtems/${RTEMS}/arm-rtems6/xilinx_zynq_a9_qemu/lib
               target=armv7-rtems-eabihf
@@ -119,8 +120,8 @@ jobs:
               for flag in "${flags[@]}"; do
                   rustflags+=("-Clink-arg=$flag")
               done
-
-              time cargo s "$target" --config "target.${target}.rustflags = [$(printf "'%s'," "${rustflags[@]}")'-Clink-arg=-lrtemsdefaultconfig']"
+              set -x
+              time cargo s "$target" --config "target.${target}.rustflags = [$(printf "'%s'," "${rustflags[@]}")'-Clink-arg=-lrtemsdefaultconfig','-Clink-arg=-lbsd']"
 
             }
             exit
