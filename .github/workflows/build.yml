@@ -651,6 +651,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: GHCR Setup
+        uses: ./.github/actions/ghcr
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Ubuntu apt update and install
         run: |
           sudo apt install gcc-arm-linux-gnueabi gcc-arm-linux-gnueabihf -qy &>/dev/null && touch ~/apt.finish &
