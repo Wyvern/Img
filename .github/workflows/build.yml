@@ -1434,11 +1434,28 @@ jobs:
           source .github/scripts/util.sh
           targets_from_env
 
+          for target in "${targets[@]:0:7}"; do
+            time cr $target &
+          done
+
+          docker_linker x86_64-haiku-gcc ghcr.io/wyvern/img:haiku-cross
+          time cargo s ${targets[7]} --config "target.${targets[7]}.linker='./x86_64-haiku-gcc'" &
+
+          # for target in "${targets[@]:8:2}"; do
+          #   arch=${target%%-*}
+          #   linker="$arch-serenity"
+          #   docker_linker "$linker" ghcr.io/wyvern/img:serenity-toolchain \
+          #     "\$(printenv SERENITY_TOOLCHAIN)/$arch/bin/$linker-gcc"
+          #   cargo s "$target" --config "target.$target.linker='./$linker'" &
+          # done
+
+          wait
+          exit
+
           # /tools/gcc-arm-none-eabi/bin/arm-none-eabi-gcc
           # /tools/gcc-aarch64-none-elf/bin/aarch64-none-elf-gcc
           # /tools/riscv-none-elf-gcc/bin/riscv-none-elf-gcc
 
-          : '
           for entry in "${targets[@]:8:1}"; do
             read -r target bsp <<< "$entry"
             {
@@ -1483,24 +1500,6 @@ jobs:
             cargo s "$target" --config "target.${target}.linker='./${target}'"
             } &
           done
-          '
-
-          for target in "${targets[@]:0:7}"; do
-            time cr $target &
-          done
-
-          docker_linker x86_64-haiku-gcc ghcr.io/wyvern/img:haiku-cross
-          time cargo s ${targets[7]} --config "target.${targets[7]}.linker='./x86_64-haiku-gcc'" &
-
-          # for target in "${targets[@]:8:2}"; do
-          #   arch=${target%%-*}
-          #   linker="$arch-serenity"
-          #   docker_linker "$linker" ghcr.io/wyvern/img:serenity-toolchain \
-          #     "\$(printenv SERENITY_TOOLCHAIN)/$arch/bin/$linker-gcc"
-          #   cargo s "$target" --config "target.$target.linker='./$linker'" &
-          # done
-
-          wait
 
       - name: Upload release binaries
         uses: ./.github/actions/upload
