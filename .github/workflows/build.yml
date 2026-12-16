@@ -1440,7 +1440,7 @@ jobs:
           # /tools/gcc-aarch64-none-elf/bin/aarch64-none-elf-gcc
           # /tools/riscv-none-elf-gcc/bin/riscv-none-elf-gcc
 
-          for entry in "${targets[@]:9:1}"; do
+          for entry in "${targets[@]:8:4}"; do
             read -r target bsp <<< "$entry"
             {
             docker run --rm -q \
@@ -1467,6 +1467,8 @@ jobs:
                 cp -a staging/. "$dir/"
               ' bash "$bsp"
 
+            continue
+
             case "$target" in
               aarch64*-nuttx*) linker=aarch64-none-elf-gcc ;;
               armv*-nuttx*|thumb*-nuttx*) linker=arm-none-eabi-gcc ;;
@@ -1484,7 +1486,9 @@ jobs:
             cargo s "$target" --config "target.${target}.linker='./${target}'"
             }
           done
-
+          IMAGE="${IMAGE,,}"
+          ls -hl nuttx
+          push_docker "./nuttx" "${IMAGE}:nuttx" nuttx
           exit
 
           for target in "${targets[@]:0:7}"; do
