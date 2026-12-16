@@ -1480,7 +1480,7 @@ jobs:
               "$linker" "$target"
 
             cargo s "$target" --config "target.${target}.linker='./${target}'"
-            } &
+            }
           done
 
           exit
