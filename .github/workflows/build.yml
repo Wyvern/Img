@@ -1381,7 +1381,7 @@ jobs:
           fi
 
       - name: Nuttx docker image and repo clone
-        if: false
+        # if: false
         run: |
           docker pull -q ghcr.io/apache/nuttx/apache-nuttx-ci-linux:latest >/dev/null &
           {
@@ -1419,7 +1419,7 @@ jobs:
             sparcv9-sun-solaris
             x86_64-pc-solaris
             x86_64-unknown-haiku
-            # aarch64-unknown-nuttx qemu-armv8a:netnsh
+            aarch64-unknown-nuttx qemu-armv8a:netnsh
             # armv7a-nuttx-eabihf qemu-armv7a:nsh
             # aarch64-unknown-serenity
             # x86_64-unknown-serenity
@@ -1433,24 +1433,6 @@ jobs:
 
           source .github/scripts/util.sh
           targets_from_env
-
-          for target in "${targets[@]:0:7}"; do
-            time cr $target &
-          done
-
-          docker_linker x86_64-haiku-gcc ghcr.io/wyvern/img:haiku-cross
-          time cargo s ${targets[7]} --config "target.${targets[7]}.linker='./x86_64-haiku-gcc'" &
-
-          # for target in "${targets[@]:8:2}"; do
-          #   arch=${target%%-*}
-          #   linker="$arch-serenity"
-          #   docker_linker "$linker" ghcr.io/wyvern/img:serenity-toolchain \
-          #     "\$(printenv SERENITY_TOOLCHAIN)/$arch/bin/$linker-gcc"
-          #   cargo s "$target" --config "target.$target.linker='./$linker'" &
-          # done
-
-          wait
-          exit
 
           # /tools/gcc-arm-none-eabi/bin/arm-none-eabi-gcc
           # /tools/gcc-aarch64-none-elf/bin/aarch64-none-elf-gcc
@@ -1500,6 +1482,25 @@ jobs:
             cargo s "$target" --config "target.${target}.linker='./${target}'"
             } &
           done
+
+          exit
+
+          for target in "${targets[@]:0:7}"; do
+            time cr $target &
+          done
+
+          docker_linker x86_64-haiku-gcc ghcr.io/wyvern/img:haiku-cross
+          time cargo s ${targets[7]} --config "target.${targets[7]}.linker='./x86_64-haiku-gcc'" &
+
+          # for target in "${targets[@]:8:2}"; do
+          #   arch=${target%%-*}
+          #   linker="$arch-serenity"
+          #   docker_linker "$linker" ghcr.io/wyvern/img:serenity-toolchain \
+          #     "\$(printenv SERENITY_TOOLCHAIN)/$arch/bin/$linker-gcc"
+          #   cargo s "$target" --config "target.$target.linker='./$linker'" &
+          # done
+
+          wait
 
       - name: Upload release binaries
         uses: ./.github/actions/upload
