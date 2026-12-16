@@ -1419,10 +1419,10 @@ jobs:
             sparcv9-sun-solaris
             x86_64-pc-solaris
             x86_64-unknown-haiku
-            aarch64-unknown-nuttx qemu-armv8a:netnsh
             armv7a-nuttx-eabihf qemu-armv7a:nsh
-            thumbv8m.main-nuttx-eabihf nrf5340-dk:nsh_cpuapp
             thumbv7em-nuttx-eabihf nucleo-f746zg:nsh
+            thumbv8m.main-nuttx-eabihf nrf5340-dk:nsh_cpuapp
+            aarch64-unknown-nuttx qemu-armv8a:netnsh
             # aarch64-unknown-serenity
             # x86_64-unknown-serenity
 
@@ -1440,7 +1440,7 @@ jobs:
           # /tools/gcc-aarch64-none-elf/bin/aarch64-none-elf-gcc
           # /tools/riscv-none-elf-gcc/bin/riscv-none-elf-gcc
 
-          for entry in "${targets[@]:10:2}"; do
+          for entry in "${targets[@]:9:1}"; do
             read -r target bsp <<< "$entry"
             {
             docker run --rm -q \
