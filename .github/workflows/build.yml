@@ -1420,7 +1420,7 @@ jobs:
             x86_64-pc-solaris
             x86_64-unknown-haiku
             armv7a-nuttx-eabihf qemu-armv7a:nsh
-            thumbv7em-nuttx-eabihf nucleo-f746zg:nsh
+            thumbv7em-nuttx-eabi nucleo-f746zg:nsh
             thumbv8m.main-nuttx-eabihf nrf5340-dk:nsh_cpuapp
             aarch64-unknown-nuttx qemu-armv8a:netnsh
             # aarch64-unknown-serenity

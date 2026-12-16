@@ -703,7 +703,7 @@ linker = "./zig-cc.sh"
 # rustflags = ["-Crelocation-model=static"]
 
 [target.'cfg(target_os="nuttx")']
-rustflags = ["-Clinker-flavor=gnu-cc","-Clink-arg=-nostdlib","-Clink-arg=-Wl,-r","-Clink-arg=-Wl,-e,main","-Clink-arg=-lgcc","-Clink-arg=-mfloat-abi=hard"]
+rustflags = ["-Clinker-flavor=gnu-cc","-Clink-arg=-nostdlib","-Clink-arg=-Wl,-r","-Clink-arg=-Wl,-e,main","-Clink-arg=-lgcc"]
 
 [target.'cfg(target_os="trusty")']
 linker = "trusty-sdk/toolchain/clang/bin/ld.lld"
