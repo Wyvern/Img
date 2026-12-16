@@ -1420,9 +1420,9 @@ jobs:
             x86_64-pc-solaris
             x86_64-unknown-haiku
             aarch64-unknown-nuttx qemu-armv8a:netnsh
-            riscv32imac-unknown-nuttx-elf rv-virt:nsh
             armv7a-nuttx-eabihf qemu-armv7a:nsh
             thumbv8m.main-nuttx-eabihf nrf5340-dk:nsh
+            thumbv7em-nuttx-eabihf nucleo-f746zg:nsh
             # aarch64-unknown-serenity
             # x86_64-unknown-serenity
 
@@ -1440,7 +1440,7 @@ jobs:
           # /tools/gcc-aarch64-none-elf/bin/aarch64-none-elf-gcc
           # /tools/riscv-none-elf-gcc/bin/riscv-none-elf-gcc
 
-          for entry in "${targets[@]:9:1}"; do
+          for entry in "${targets[@]:10:2}"; do
             read -r target bsp <<< "$entry"
             {
             docker run --rm -q \
@@ -1461,11 +1461,11 @@ jobs:
                 make -j"$(nproc)" >/dev/null
                 make export >/dev/null
 
-                dir="/workspace/nuttx/$2"
+                dir="/workspace/nuttx/$1"
                 rm -rf "$dir"
                 mkdir -p "$dir"
                 cp -a staging/. "$dir/"
-              ' bash "$bsp" "$target"
+              ' bash "$bsp"
 
             case "$target" in
               aarch64*-nuttx*) linker=aarch64-none-elf-gcc ;;
@@ -1479,7 +1479,7 @@ jobs:
 
             docker_linker "./$target" \
               ghcr.io/apache/nuttx/apache-nuttx-ci-linux:latest \
-              "$linker" "$target"
+              "$linker" "$bsp"
 
             cargo s "$target" --config "target.${target}.linker='./${target}'"
             }

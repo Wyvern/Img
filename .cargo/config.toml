@@ -264,7 +264,7 @@ rustflags = [
   "-Clink-arg=-Wl,--strip-all",
 ]
 
-[target.'cfg(all(unix,not(any(target_vendor="apple",target_family="wasm",target_arch="csky",target_os="nuttx"))))']
+[target.'cfg(all(unix,not(any(target_vendor="apple",target_family="wasm",target_arch="csky"))))']
 rustflags = [
   "-Clink-arg=-Wl,--no-eh-frame-hdr"
 ]

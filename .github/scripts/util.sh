@@ -34,7 +34,7 @@ cr()
 }
 
 docker_linker() {
-  local linker="$1" image="$2" exec_cmd="$3" target="${4:-}" sdk_args=
+  local linker="$1" image="$2" exec_cmd="$3" bsp="${4:-}" sdk_args=
 
   if [[ "$image" == vitasdk/vitasdk:* ]]; then
     sdk_args='-v "$PWD/.vitasdk:/usr/local/vitasdk" \
@@ -43,7 +43,7 @@ docker_linker() {
 
   if [[ "$image" == *nuttx* ]]; then
     local staging="staging"
-    [[ -n "$target" ]] && staging="$target"
+    [[ -n "$bsp" ]] && staging="$bsp"
 
     cat > "$linker" <<EOF
 #!/bin/sh
