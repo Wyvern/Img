@@ -1381,13 +1381,55 @@ jobs:
           fi
 
       - name: Nuttx docker image and repo clone
-        # if: false
         run: |
-          docker pull -q ghcr.io/apache/nuttx/apache-nuttx-ci-linux:latest >/dev/null &
-          {
+          IMAGE="${IMAGE,,}"
+
+          if digest=$(oras manifest fetch --format go-template --template '{{ (index .content.layers 0).digest }}' "${IMAGE}:nuttx"); then
+            mkdir nuttx && oras blob fetch --output=- "${IMAGE}@${digest}" | tar --zstd -xf - -C nuttx && touch ~/nuttx.finish &
+          else
+            bsps=(
+              "qemu-armv7a:nsh"
+              "nucleo-f746zg:nsh"
+              "nrf5340-dk:nsh_cpuapp"
+              "qemu-armv8a:netnsh"
+            )
             git clone --depth=1 https://github.com/apache/nuttx.git
             git clone --depth=1 https://github.com/apache/nuttx-apps.git apps
-          } &
+            for bsp in "${bsps[@]}"; do
+              docker run --rm -q \
+              -v "$PWD:/workspace" \
+              -w /workspace/nuttx \
+              ghcr.io/apache/nuttx/apache-nuttx-ci-linux:latest \
+              bash -c '
+                set -e
+                make distclean >/dev/null
+                ./tools/configure.sh -l "$1" >/dev/null
+                if grep -q "^CONFIG_TLS_NELEM=" .config; then
+                  sed -i "s/^CONFIG_TLS_NELEM=.*/CONFIG_TLS_NELEM=128/" .config
+                else
+                  printf "\nCONFIG_TLS_NELEM=128\n" >> .config
+                fi
+
+                make olddefconfig
+                make -j"$(nproc)" >/dev/null
+                make export >/dev/null
+
+                dir="/workspace/nuttx/$1"
+                rm -rf "$dir"
+                mkdir -p "$dir"
+                cp -a staging/. "$dir/"
+              ' bash "$bsp"
+            done
+              rm -rf nuttx/staging
+              touch ~/nuttx.finish
+              push_docker "nuttx" "${IMAGE}:nuttx" nuttx
+          fi
+
+          docker pull -q ghcr.io/apache/nuttx/apache-nuttx-ci-linux:latest >/dev/null &
+          # {
+          #   git clone --depth=1 https://github.com/apache/nuttx.git
+          #   git clone --depth=1 https://github.com/apache/nuttx-apps.git apps
+          # } &
 
       - name: Toolchain Setup
         uses: ./.github/actions/toolchain
@@ -1440,35 +1482,10 @@ jobs:
           # /tools/gcc-aarch64-none-elf/bin/aarch64-none-elf-gcc
           # /tools/riscv-none-elf-gcc/bin/riscv-none-elf-gcc
 
+          waitfor ~/nuttx.finish
           for entry in "${targets[@]:8:4}"; do
             read -r target bsp <<< "$entry"
             {
-            docker run --rm -q \
-              -v "$PWD:/workspace" \
-              -w /workspace/nuttx \
-              ghcr.io/apache/nuttx/apache-nuttx-ci-linux:latest \
-              bash -c '
-                set -e
-                make distclean >/dev/null
-                ./tools/configure.sh -l "$1" >/dev/null
-                if grep -q "^CONFIG_TLS_NELEM=" .config; then
-                  sed -i "s/^CONFIG_TLS_NELEM=.*/CONFIG_TLS_NELEM=128/" .config
-                else
-                  printf "\nCONFIG_TLS_NELEM=128\n" >> .config
-                fi
-
-                make olddefconfig
-                make -j"$(nproc)" >/dev/null
-                make export >/dev/null
-
-                dir="/workspace/nuttx/$1"
-                rm -rf "$dir"
-                mkdir -p "$dir"
-                cp -a staging/. "$dir/"
-              ' bash "$bsp"
-
-            continue
-
             case "$target" in
               aarch64*-nuttx*) linker=aarch64-none-elf-gcc ;;
               armv*-nuttx*|thumb*-nuttx*) linker=arm-none-eabi-gcc ;;
@@ -1486,9 +1503,7 @@ jobs:
             cargo s "$target" --config "target.${target}.linker='./${target}'"
             }
           done
-          IMAGE="${IMAGE,,}"
-          ls -hl nuttx
-          push_docker "./nuttx" "${IMAGE}:nuttx" nuttx
+
           exit
 
           for target in "${targets[@]:0:7}"; do
@@ -1498,7 +1513,7 @@ jobs:
           docker_linker x86_64-haiku-gcc ghcr.io/wyvern/img:haiku-cross
           time cargo s ${targets[7]} --config "target.${targets[7]}.linker='./x86_64-haiku-gcc'" &
 
-          # for target in "${targets[@]:8:2}"; do
+          # for target in "${targets[@]:12:2}"; do
           #   arch=${target%%-*}
           #   linker="$arch-serenity"
           #   docker_linker "$linker" ghcr.io/wyvern/img:serenity-toolchain \
