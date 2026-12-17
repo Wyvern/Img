@@ -122,6 +122,33 @@ jobs:
               oras push --disable-path-validation "${IMAGE}:vega" "/tmp/vega.tar.zst:application/vnd.wyvern.vega.tar.zstd" &
             fi
 
+      - name: Trusty Cache
+        run: |
+          IMAGE="${IMAGE,,}"
+          source .github/scripts/util.sh
+
+          if digest=$(oras manifest fetch --format go-template --template '{{ (index .content.layers 0).digest }}' "${IMAGE}:trusty"); then
+            mkdir trusty && oras blob fetch --output=- "${IMAGE}@${digest}" | tar --zstd -xf - -C trusty && touch ~/trusty.finish &
+          else
+            mkdir -p trusty
+
+            git clone --depth=1 https://android.googlesource.com/platform/prebuilts/trusty/sysroot trusty/trusty-sdk
+
+            git -C trusty/trusty-sdk fetch --depth=1 origin fb047922bd0758948e48500744ff94528b87c490
+            git -C trusty/trusty-sdk checkout FETCH_HEAD
+
+            mkdir -p trusty/trusty-clang/clang-r475365b
+
+            curl -fsSL https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/d20e409261d6ad80a0c29ac2055bf5c3bb996ef4/clang-r475365b.tar.gz | tar -xz -C trusty/trusty-clang/clang-r475365b
+
+            mkdir -p trusty/trusty-sdk/toolchain
+            ln -sfn "$PWD/trusty/trusty-clang/clang-r475365b" trusty/trusty-sdk/toolchain/clang
+
+            touch ~/trusty.finish
+
+            push_docker trusty "${IMAGE}:trusty" trusty
+          fi
+
       - name: Toolchain Setup
         uses: ./.github/actions/toolchain
 
@@ -130,34 +157,6 @@ jobs:
         uses: openharmony-rs/setup-ohos-sdk@main
         with:
           version: "7.0"
-
-      - name: Trusty Cache
-        # if: false
-        uses: actions/cache@v6
-        with:
-          path: |
-            trusty-sdk
-            trusty-clang
-          key: trusty
-          restore-keys: trusty
-
-      - name: Trusty SDK config
-        # if: false
-        run: |
-          if [[ ! -d trusty-sdk || ! -d trusty-clang ]]; then
-            git clone --depth=1 https://android.googlesource.com/platform/prebuilts/trusty/sysroot trusty-sdk
-
-            git -C trusty-sdk fetch --depth=1 origin fb047922bd0758948e48500744ff94528b87c490
-
-            git -C trusty-sdk checkout FETCH_HEAD
-
-            mkdir -p trusty-clang/clang-r475365b
-
-            curl -fsSL https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/d20e409261d6ad80a0c29ac2055bf5c3bb996ef4/clang-r475365b.tar.gz | tar -xz -C trusty-clang/clang-r475365b
-
-            mkdir -p trusty-sdk/toolchain
-            ln -sfn "$PWD/trusty-clang/clang-r475365b" trusty-sdk/toolchain/clang
-          fi
 
       - name: Set targets
         id: targets
@@ -197,9 +196,12 @@ jobs:
           source .github/scripts/util.sh
           targets_from_env
 
-          for target in "${targets[@]:10:2}"; do
-            time cargo s $target
-          done
+          {
+            time waitfor ~/trusty.finish
+            for target in "${targets[@]:10:2}"; do
+              time cargo s $target
+            done
+          }
           exit
           for target in "${targets[@]:0:3}"; do
             time cargo s $target &
@@ -207,7 +209,7 @@ jobs:
 
           {
             time waitfor ~/ndk.finish
-            for target in "${targets[@]:3:9}"; do
+            for target in "${targets[@]:3:7}"; do
               time cargo s $target &
             done
             wait

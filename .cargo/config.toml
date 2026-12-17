@@ -706,17 +706,12 @@ linker = "./zig-cc.sh"
 rustflags = ["-Clinker-flavor=gnu-cc","-Clink-arg=-nostdlib","-Clink-arg=-Wl,-r","-Clink-arg=-Wl,-e,main","-Clink-arg=-lgcc"]
 
 [target.'cfg(target_os="trusty")']
-linker = "trusty-sdk/toolchain/clang/bin/ld.lld"
-rustflags = ["-Ctarget-feature=+crt-static","-Clink-arg=-emain","-Clink-arg=--start-group",
-    "-Clink-arg=-lc-trusty",
-    "-Clink-arg=-lc-ext",
-    "-Clink-arg=-ldlmalloc",
-    "-Clink-arg=-lsyscall-stubs",
-    "-Clink-arg=--end-group",]
+linker = "trusty/trusty-sdk/toolchain/clang/bin/ld.lld"
+rustflags = ["-Ctarget-feature=+crt-static","-Clink-arg=-emain","-Clink-arg=--start-group","-Clink-arg=-lc-trusty","-Clink-arg=-lc-ext","-Clink-arg=-ldlmalloc","-Clink-arg=-lsyscall-stubs","-Clink-arg=--end-group"]
 [target.armv7-unknown-trusty]
-rustflags = ["-Clink-arg=-Ltrusty-sdk/sysroots/generic-arm32/usr/lib"]
+rustflags = ["-Clink-arg=-Ltrusty/trusty-sdk/sysroots/generic-arm32/usr/lib"]
 [target.aarch64-unknown-trusty]
-rustflags = ["-Clink-arg=-Ltrusty-sdk/sysroots/generic-arm64/usr/lib"]
+rustflags = ["-Clink-arg=-Ltrusty/trusty-sdk/sysroots/generic-arm64/usr/lib"]
 
 [target.mipsel-unknown-netbsd]
 rustflags = ["-Ctarget-feature=-soft-float"]
