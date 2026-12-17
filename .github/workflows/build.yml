@@ -153,7 +153,6 @@ jobs:
         uses: ./.github/actions/toolchain
 
       - name: Setup OpenHarmony SDK
-        if: false
         uses: openharmony-rs/setup-ohos-sdk@main
         with:
           version: "7.0"
@@ -196,13 +195,6 @@ jobs:
           source .github/scripts/util.sh
           targets_from_env
 
-          {
-            time waitfor ~/trusty.finish
-            for target in "${targets[@]:10:2}"; do
-              time cargo s $target
-            done
-          }
-          exit
           for target in "${targets[@]:0:3}"; do
             time cargo s $target &
           done
@@ -210,6 +202,14 @@ jobs:
           {
             time waitfor ~/ndk.finish
             for target in "${targets[@]:3:7}"; do
+              time cargo s $target &
+            done
+            wait
+          } &
+
+          {
+            time waitfor ~/trusty.finish
+            for target in "${targets[@]:10:2}"; do
               time cargo s $target &
             done
             wait
