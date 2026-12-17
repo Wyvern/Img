@@ -126,6 +126,7 @@ jobs:
         uses: ./.github/actions/toolchain
 
       - name: Setup OpenHarmony SDK
+        if: false
         uses: openharmony-rs/setup-ohos-sdk@main
         with:
           version: "7.0"
