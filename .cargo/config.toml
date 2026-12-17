@@ -706,12 +706,12 @@ linker = "./zig-cc.sh"
 rustflags = ["-Clinker-flavor=gnu-cc","-Clink-arg=-nostdlib","-Clink-arg=-Wl,-r","-Clink-arg=-Wl,-e,main","-Clink-arg=-lgcc"]
 
 [target.'cfg(target_os="trusty")']
-linker = "trusty-sdk/toolchain/clang/bin/ld.lld"
-rustflags = ["-Ctarget-feature=+crt-static","-Clink-arg=-emain"]
+linker = "trusty-sdk/toolchain/clang/bin/clang"
+rustflags = ["-Ctarget-feature=+crt-static","-Clink-arg=-Wl,-e,main"]
 [target.armv7-unknown-trusty]
-rustflags = ["-Clink-arg=--sysroot=trusty-sdk/sysroots/generic-arm32","-Clink-arg=-Ltrusty-sdk/sysroots/generic-arm32/usr/lib"]
+rustflags = ["-Clink-arg=--sysroot=trusty-sdk/sysroots/generic-arm32"]
 [target.aarch64-unknown-trusty]
-rustflags = ["-Clink-arg=--sysroot=trusty-sdk/sysroots/generic-arm64","-Clink-arg=-Ltrusty-sdk/sysroots/generic-arm64/usr/lib"]
+rustflags = ["-Clink-arg=--sysroot=trusty-sdk/sysroots/generic-arm64"]
 
 [target.mipsel-unknown-netbsd]
 rustflags = ["-Ctarget-feature=-soft-float"]
