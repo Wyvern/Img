@@ -709,9 +709,9 @@ rustflags = ["-Clinker-flavor=gnu-cc","-Clink-arg=-nostdlib","-Clink-arg=-Wl,-r"
 linker = "trusty-sdk/toolchain/clang/bin/ld.lld"
 rustflags = ["-Ctarget-feature=+crt-static","-Clink-arg=-emain"]
 [target.armv7-unknown-trusty]
-rustflags = ["-Clink-arg=--sysroot=trusty-sdk/sysroots/generic-arm32"]
+rustflags = ["-Clink-arg=--sysroot=trusty-sdk/sysroots/generic-arm32","-Clink-arg=-Ltrusty-sdk/sysroots/generic-arm32/usr/lib"]
 [target.aarch64-unknown-trusty]
-rustflags = ["-Clink-arg=--sysroot=trusty-sdk/sysroots/generic-arm64"]
+rustflags = ["-Clink-arg=--sysroot=trusty-sdk/sysroots/generic-arm64","-Clink-arg=-Ltrusty-sdk/sysroots/generic-arm64/usr/lib"]
 
 [target.mipsel-unknown-netbsd]
 rustflags = ["-Ctarget-feature=-soft-float"]
