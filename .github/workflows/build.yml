@@ -174,11 +174,11 @@ jobs:
             thumbv7neon-linux-androideabi
             x86_64-linux-android
             i686-linux-android
+            armv7-unknown-trusty
+            aarch64-unknown-trusty
             aarch64-vega-linux-gnu
             armv7-vega-linux-gnueabihf
             x86_64-vega-linux-gnu
-            armv7-unknown-trusty
-            aarch64-unknown-trusty
 
       - name: Build Release
         continue-on-error: true
@@ -197,7 +197,7 @@ jobs:
           source .github/scripts/util.sh
           targets_from_env
 
-          for target in "${targets[@]:13:2}"; do
+          for target in "${targets[@]:10:2}"; do
             time cargo s $target
           done
           exit
@@ -207,7 +207,7 @@ jobs:
 
           {
             time waitfor ~/ndk.finish
-            for target in "${targets[@]:3:7}"; do
+            for target in "${targets[@]:3:9}"; do
               time cargo s $target &
             done
             wait
@@ -217,7 +217,7 @@ jobs:
               time waitfor ~/vega.finish
               set +x
               source ~/vega/env
-              for target in "${targets[@]:10:3}"; do
+              for target in "${targets[@]:12:3}"; do
                 arch="${target%%-*}"
                 sysroot=$(vega native toolchain "$arch")
                 case "$arch" in
