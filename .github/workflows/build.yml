@@ -197,13 +197,31 @@ jobs:
           source .github/scripts/util.sh
           targets_from_env
 
-          find trusty-sdk build-dir -type f \
-            \( -name '*.a' -o -name '*.o' -o -name '*.mod.a' \) |
-          while IFS= read -r file; do
-              llvm-nm -A "$file" 2>/dev/null |
-                  grep -qE '(_trusty_writev|_trusty_brk|_trusty_exit_etc)' &&
-                  echo "$file"
+          for arch in generic-arm32 generic-arm64; do
+              lib="trusty-sdk/sysroots/$arch/usr/lib"
+              archive="$lib/libsyscall-stubs.a"
+
+              echo "=== $arch ==="
+
+              if [[ ! -f "$archive" ]]; then
+                  echo "Missing: $archive"
+                  continue
+              fi
+
+              ls -lh "$archive"
+
+              echo "--- archive members ---"
+              llvm-ar t "$archive"
+
+              echo "--- defined syscall symbols ---"
+              llvm-nm -A --defined-only "$archive" |
+                  grep -E '_trusty_(writev|brk|exit_etc)' || true
+
+              echo "--- unresolved libc references ---"
+              llvm-nm -A --undefined-only "$lib/libc-trusty.a" |
+                  grep -E '_trusty_(writev|brk|exit_etc)' || true
           done
+
             exit
           for target in "${targets[@]:13:2}"; do
             time cargo s $target

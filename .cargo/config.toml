@@ -711,6 +711,7 @@ rustflags = ["-Ctarget-feature=+crt-static","-Clink-arg=-emain","-Clink-arg=--st
     "-Clink-arg=-lc-trusty",
     "-Clink-arg=-lc-ext",
     "-Clink-arg=-ldlmalloc",
+    "-Clink-arg=-lsyscall-stubs",
     "-Clink-arg=--end-group",]
 [target.armv7-unknown-trusty]
 rustflags = ["-Clink-arg=--sysroot=trusty-sdk/sysroots/generic-arm32","-Clink-arg=-Ltrusty-sdk/sysroots/generic-arm32/usr/lib"]
