@@ -664,7 +664,8 @@ jobs:
 
       - name: Ubuntu apt update and install
         run: |
-          sudo apt install gcc-arm-linux-gnueabi gcc-arm-linux-gnueabihf -qy &>/dev/null && touch ~/apt.finish &
+          sudo apt install gcc-arm-linux-gnueabi gcc-arm-linux-gnueabihf -qy >/dev/null && touch ~/apt.finish
+          exit 1
 
       - name: RTEMS cache
         run: |
