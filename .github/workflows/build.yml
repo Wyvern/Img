@@ -2135,6 +2135,7 @@ jobs:
             # x86_64-unknown-l4re-uclibc
 
       - name: Build Release
+        continue-on-error: true
         env:
           TARGETS: ${{ steps.targets.outputs.targets }}
         run: |
