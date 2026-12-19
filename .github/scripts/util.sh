@@ -41,6 +41,11 @@ docker_linker() {
 -e VITASDK=/usr/local/vitasdk'
   fi
 
+  if [[ "$image" == devkitpro/devkitarm:* ]]; then
+    sdk_args='-v "$PWD/.devkitpro:/opt/devkitpro" \
+  -e DEVKITPRO=/opt/devkitpro'
+  fi
+
   if [[ "$image" == *nuttx* ]]; then
     local staging="staging"
     [[ -n "$bsp" ]] && staging="$bsp"

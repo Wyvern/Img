@@ -37,6 +37,19 @@ jobs:
           # with:
           #   zig: true
 
+        - name: Cache cargo-3ds
+          uses: actions/cache@v6
+          with:
+            path: ~/.cargo/bin/3ds
+            key: ${{ runner.os }}-3ds
+            restore-keys: ${{ runner.os }}-3ds
+
+        - name: Install cargo-3ds
+          run: |
+            if [ ! -f ~/.cargo/bin/3ds ]; then
+              cargo install --locked --git https://github.com/rust3ds/cargo-3ds -q
+            fi
+
         - name: Set targets
           id: targets
           uses: ./.github/actions/targets
@@ -55,7 +68,13 @@ jobs:
 
             {
               docker_linker 3ds devkitpro/devkitarm:latest arm-none-eabi-gcc
-              cargo install --locked --git https://github.com/rust3ds/cargo-3ds
+              mkdir -p .devkitpro
+              docker run --rm -q \
+                -v "$PWD/.devkitpro:/tmp/devkitpro" \
+                --entrypoint /bin/bash \
+                devkitpro/devkitarm:latest \
+                -c 'cp -an /opt/devkitpro/. /tmp/devkitpro'
+              export DEVKITPRO="$PWD/.devkitpro"
               time cargo 3ds s armv6k-nintendo-3ds --config "target.linker=./3ds"
             }
 
