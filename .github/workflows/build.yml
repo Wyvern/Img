@@ -54,19 +54,9 @@ jobs:
             targets_from_env
 
             {
-              curl -fsSL https://apt.devkitpro.org/install-devkitpro-pacman -o /tmp/install-devkitpro-pacman
-              sudo bash /tmp/install-devkitpro-pacman
-
-              sudo dkp-pacman -Syu
-              sudo dkp-pacman -S 3ds-dev
-
-              (
-                export DEVKITPRO=/opt/devkitpro
-                export DEVKITARM="$DEVKITPRO/devkitARM"
-                export PATH="$DEVKITPRO/tools/bin:$DEVKITARM/bin:$PATH"
-
-                time cargo s armv6k-nintendo-3ds
-              )
+              docker_linker 3ds devkitpro/devkitarm:latest arm-none-eabi-gcc
+              cargo install --locked --git https://github.com/rust3ds/cargo-3ds
+              time cargo 3ds s armv6k-nintendo-3ds --config "target.linker=./3ds"
             }
 
             for target in "${targets[@]}"; do
