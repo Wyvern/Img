@@ -53,6 +53,22 @@ jobs:
             source .github/scripts/util.sh
             targets_from_env
 
+            {
+              curl -fsSL https://apt.devkitpro.org/install-devkitpro-pacman -o /tmp/install-devkitpro-pacman
+              sudo bash /tmp/install-devkitpro-pacman
+
+              sudo dkp-pacman -Syu
+              sudo dkp-pacman -S 3ds-dev
+
+              (
+                export DEVKITPRO=/opt/devkitpro
+                export DEVKITARM="$DEVKITPRO/devkitARM"
+                export PATH="$DEVKITPRO/tools/bin:$DEVKITARM/bin:$PATH"
+
+                time cargo s armv6k-nintendo-3ds
+              )
+            }
+
             for target in "${targets[@]}"; do
               time cargo s $target
             done
