@@ -1514,7 +1514,10 @@ mod img {
 
     fn arg(f: &str) -> Option<String> {
         env::args().skip(1).find(|a| {
-            !a.starts_with("--") && f.rsplit("::").next().unwrap() != a.rsplit("::").next().unwrap()
+            fn last<'a>(s: &'a str) -> &'a str {
+                s.rsplit("::").next().unwrap()
+            }
+            !a.starts_with("--") && last(f) != last(a)
         })
     }
 
