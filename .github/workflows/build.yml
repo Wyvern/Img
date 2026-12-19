@@ -75,7 +75,8 @@ jobs:
                 devkitpro/devkitarm:latest \
                 -c 'cp -an /opt/devkitpro/. /tmp/devkitpro'
               export DEVKITPRO="$PWD/.devkitpro"
-              time cargo 3ds build -q --profile src -Zbuild-std=std,panic_abort --target armv6k-nintendo-3ds --config "target.linker='./3ds'"
+              target=armv6k-nintendo-3ds
+              time cargo 3ds build -q --profile src -Zbuild-std=std,panic_abort --target $target --config "$target.linker='./3ds'"
             }
 
             for target in "${targets[@]}"; do
