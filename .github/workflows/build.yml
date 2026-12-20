@@ -9,7 +9,10 @@ on:
 env:
   CARGO_TERM_COLOR: always
   SCCACHE_GHA_ENABLED: "on"
-  RUSTC_WRAPPER: "sccache"
+  KACHE_FALLBACK: "sccache"
+  RUSTC_WRAPPER: "kache"
+  CC: kache cc
+  CXX: kache c++
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   IMAGE: ghcr.io/${{ github.repository }}
 
@@ -1752,8 +1755,6 @@ jobs:
 
       - name: Toolchain Setup
         uses: ./.github/actions/toolchain
-        with:
-          ccw: false
 
       - name: Set targets
         id: targets
@@ -1907,8 +1908,6 @@ jobs:
 
       - name: Toolchain Setup
         uses: ./.github/actions/toolchain
-        with:
-          ccw: false
 
       - name: Set targets
         id: targets
@@ -1966,8 +1965,6 @@ jobs:
 
       - name: Toolchain Setup
         uses: ./.github/actions/toolchain
-        with:
-            ccw: false
 
       - name: Install Windows ARM32 SDK libraries
         shell: pwsh

@@ -1,5 +1,5 @@
-name: Rust, Zig toolchain, cache setup and C/C++ wrappers
-description: Set up nightly Rust, Rust cache, sccache Zig and C/C++ wrappers
+name: Rust, Zig toolchain, cache setup and with C/C++ wrappers
+description: Set up nightly Rust, Zig and cache with C/C++ wrappers
 
 inputs:
   toolchain:
@@ -16,10 +16,6 @@ inputs:
     description: Zig toolchain version to install
     required: false
     default: master
-  ccw:
-    description: Setup C/C++ wrappers
-    required: false
-    default: 'true'
 
 runs:
   using: composite
@@ -37,28 +33,13 @@ runs:
         cache-all-crates: "true"
         cache-workspace-crates: "true"
 
+    - name: Kache cache
+    - uses: kunobi-ninja/kache-action@v1
+      with:
+        cache-c-cpp: true
+
     - name: Sccache cache
       uses: mozilla-actions/sccache-action@main
-      # with:
-      #     version: "v0.18.0"
-
-    - name: Create C/C++ wrappers
-      if: inputs.ccw == 'true'
-      shell: bash
-      run: |
-        set -euo pipefail
-
-        mkdir -p sccache-bin
-
-        for compiler in clang clang++ gcc g++; do
-          cat > "sccache-bin/$compiler" <<EOF
-        #!/bin/bash
-        exec sccache /usr/bin/$compiler "\$@"
-        EOF
-          chmod +x "sccache-bin/$compiler"
-        done
-
-        echo "$GITHUB_WORKSPACE/sccache-bin" >> "$GITHUB_PATH"
 
     - name: Zig toolchain install
       if: inputs.zig == 'true'
