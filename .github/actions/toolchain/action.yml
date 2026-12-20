@@ -28,11 +28,7 @@ runs:
         toolchain: ${{ inputs.toolchain }}
 
     - name: Rust Cache
-      if: false
       uses: Swatinem/rust-cache@v2
-      with:
-        cache-all-crates: "true"
-        cache-workspace-crates: "true"
 
     - name: Kache cache
       uses: kunobi-ninja/kache-action@v1
