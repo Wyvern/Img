@@ -27,6 +27,7 @@ runs:
         toolchain: ${{ inputs.toolchain }}
 
     - name: Rust Cache
+      if: false
       uses: Swatinem/rust-cache@v2
       with:
         cache-all-crates: "true"
