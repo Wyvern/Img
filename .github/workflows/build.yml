@@ -11,8 +11,8 @@ env:
   SCCACHE_GHA_ENABLED: "on"
   KACHE_FALLBACK: "sccache"
   RUSTC_WRAPPER: "kache"
-  CC: kache cc
-  CXX: kache c++
+  CC: "kache cc"
+  CXX: "kache c++"
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   IMAGE: ghcr.io/${{ github.repository }}
 

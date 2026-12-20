@@ -34,7 +34,7 @@ runs:
         cache-workspace-crates: "true"
 
     - name: Kache cache
-    - uses: kunobi-ninja/kache-action@v1
+      uses: kunobi-ninja/kache-action@v1
       with:
         cache-c-cpp: true
 
