@@ -9,6 +9,7 @@ on:
 env:
   CARGO_TERM_COLOR: always
   SCCACHE_GHA_ENABLED: "on"
+  KACHE_FALLBACK: "sccache"
   RUSTC_WRAPPER: "kache"
   CC: "kache cc"
   CXX: "kache c++"
