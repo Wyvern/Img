@@ -1,5 +1,5 @@
-name: Rust, Zig toolchain, cache setup and C/C++ wrappers
-description: Set up stable Rust, Rust cache, sccache Zig and C/C++ wrappers
+name: Rust, Zig toolchain, cache setup and with C/C++ wrappers
+description: Set up nightly Rust, Zig and cache with C/C++ wrappers
 
 inputs:
   toolchain:
