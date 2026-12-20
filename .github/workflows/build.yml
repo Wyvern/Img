@@ -43,13 +43,13 @@ jobs:
         - name: Cache cargo-3ds
           uses: actions/cache@v6
           with:
-            path: ~/.cargo/bin/3ds
+            path: ~/.cargo/bin/cargo-3ds
             key: ${{ runner.os }}-3ds
             restore-keys: ${{ runner.os }}-3ds
 
         - name: Install cargo-3ds
           run: |
-            if [ ! -f ~/.cargo/bin/3ds ]; then
+            if [ ! -f ~/.cargo/bin/cargo-3ds ]; then
               cargo install --locked --git https://github.com/rust3ds/cargo-3ds -q
             fi
 
