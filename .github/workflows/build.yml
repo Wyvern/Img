@@ -13,6 +13,7 @@ env:
   RUSTC_WRAPPER: "kache"
   CC: "kache cc"
   CXX: "kache c++"
+  KACHE_LOG: "kache=error"
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   IMAGE: ghcr.io/${{ github.repository }}
 
