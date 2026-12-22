@@ -86,21 +86,6 @@ jobs:
                 target=armv6k-nintendo-3ds
                 set -x
 
-                cargo tree --target armv6k-nintendo-3ds -i ctru-sys
-                cargo tree --target armv6k-nintendo-3ds -i ctru-rs
-                cargo tree --target armv6k-nintendo-3ds -d
-                cargo_home="${CARGO_HOME:-$HOME/.cargo}"
-
-                find "$cargo_home/git/checkouts" \
-                  \( -path '*/9801508/ctru-sys/src/lib.rs' \
-                  -o -path '*/5d9e47a/ctru-sys/src/lib.rs' \) -print
-
-                find target -path '*ctru_sys*/out/*' -type f -print
-                find "${DEVKITPRO:-/opt/devkitpro}" \
-                  -path '*/include/3ds/svc.h' -o \
-                  -path '*/include/3ds/services/ps.h'
-                exit
-
                 time cargo 3ds build -q --profile src -Zbuild-std=std,panic_abort --target $target
                 # --config "target.$target.linker='./3ds'"
               )
