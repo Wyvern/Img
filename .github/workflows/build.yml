@@ -2224,7 +2224,7 @@ jobs:
           export PATH="$VITASDK/bin:$PWD:$PATH"
           target=${targets[9]}
           set -x
-          time cargo vita build vpk -q --profile src -Zbuild-std=std,panic_abort --target $target --config "target.$target.linker='./arm-vita-eabi-gcc'"
+          time cargo vita build vpk -q --profile src -Zbuild-std=std,panic_abort --target $target "
           }
 
           # time waitfor ~/l4re.finish
