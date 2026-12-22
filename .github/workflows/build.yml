@@ -64,7 +64,6 @@ jobs:
           env:
             TARGETS: ${{ steps.targets.outputs.targets }}
           run: |
-            git clone --depth=1 https://github.com/rust3ds/ctru-rs
             cargo update
             set +e -x
 
@@ -87,9 +86,11 @@ jobs:
                 target=armv6k-nintendo-3ds
                 set -x
 
-                perl -pi -e 's/(?<!::)\b__errno\(\)/libc::__errno()/g' \
-                  ctru-rs/ctru-sys/src/lib.rs
+                file=$(find "${CARGO_HOME:-$HOME/.cargo}/git/checkouts" \
+                    -path '*/ctru-sys/src/lib.rs' -print -quit)
 
+                [ -n "$file" ] && perl -pi -e \
+                    's/(?<!::)\b__errno\(\)/libc::__errno()/g' "$file"
                 time cargo 3ds build -q --profile src -Zbuild-std=std,panic_abort --target $target
                 # --config "target.$target.linker='./3ds'"
               )
