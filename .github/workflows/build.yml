@@ -85,6 +85,16 @@ jobs:
                 export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"
                 target=armv6k-nintendo-3ds
                 set -x
+
+                file=$(find ~/.cargo/git/checkouts -path '*/ctru-sys/src/lib.rs' -print -quit)
+
+                if ! grep -q '^use libc::__errno;' "$file"; then
+                    sed -i.bak '25i\
+                use libc::__errno;
+                ' "$file"
+                    rm -f "$file.bak"
+                fi
+
                 time cargo 3ds build -q --profile src -Zbuild-std=std,panic_abort --target $target
                 # --config "target.$target.linker='./3ds'"
               )
