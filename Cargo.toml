@@ -40,6 +40,7 @@ serde_json = "*"
 
 [target.armv6k-nintendo-3ds.dependencies]
 ctru-rs = { path = "ctru-rs/ctru-rs", features = ["std-threads"] }
+[patch."https://github.com/rust3ds/ctru-rs.git"]
 ctru-sys = { path = "ctru-rs/ctru-sys" }
 
 [target.'cfg(all(unix, not(any(target_os = "espidf", target_os = "nuttx", target_os = "tvos", target_os = "watchos", target_os="vxworks"))))'.dependencies]
