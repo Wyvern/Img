@@ -40,6 +40,8 @@ serde_json = "*"
 
 [target.armv6k-nintendo-3ds.dependencies]
 ctru-rs = { git = "https://github.com/rust3ds/ctru-rs.git", features = ["std-threads"] }
+[patch.crates-io]
+ctru-sys = { git = "https://github.com/rust3ds/ctru-rs.git" }
 
 [target.'cfg(all(unix, not(any(target_os = "espidf", target_os = "nuttx", target_os = "tvos", target_os = "watchos", target_os="vxworks"))))'.dependencies]
 file-format = "*"
