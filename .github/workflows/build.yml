@@ -479,7 +479,7 @@ jobs:
     runs-on: ubuntu-26.04
 
     env:
-      openwrt: "25.12.6"
+      openwrt: "25.12.7"
       aarch64be: "2026.08-1"
       hexagon: "22.1.8"
       riscv32: "20261007"
@@ -781,14 +781,14 @@ jobs:
           targets_from_env
           time waitfor ~/apt.finish
 
-          # for target in "${targets[@]:0:8}"; do
-          #   time cargo s $target &
-          # done
+          for target in "${targets[@]:0:8}"; do
+            time cargo s $target &
+          done
 
-          # for item in "${targets[@]:8}"; do
-          #   read -r target zig <<< "$item"
-          #   zz $target $zig &
-          # done
+          for item in "${targets[@]:8}"; do
+            read -r target zig <<< "$item"
+            zz $target $zig &
+          done
 
           {
               time waitfor ~/rtems.finish
@@ -1163,14 +1163,14 @@ jobs:
             time cargo s $target &
           done
 
-          # {
-          #   time waitfor ~/ems.finish
-          #   source ./emsdk/emsdk_env.sh &>/dev/null
-          #   for target in "${targets[@]:3:2}"; do
-          #     time cargo s $target &
-          #   done
-          #   wait
-          # } &
+          {
+            time waitfor ~/ems.finish
+            source ./emsdk/emsdk_env.sh &>/dev/null
+            for target in "${targets[@]:3:2}"; do
+              time cargo s $target &
+            done
+            wait
+          } &
 
           {
             time waitfor ~/hurd.finish
@@ -1179,18 +1179,18 @@ jobs:
             time cargo s $target --config "target.$target.linker='./i686-gnu-gcc'"
           } &
 
-          # {
-          #   time waitfor ~/kraft.finish
-          #   docker_linker unikraft kraftkit.sh/base:latest x86_64-linux-gnu-gcc-12
-          #   target="${targets[10]}"
-          #   time cargo s $target --config "target.${target}.linker = './unikraft'"   --config "target.${target}.rustflags = ['-Clink-arg=-lm']"
-          # } &
+          {
+            time waitfor ~/kraft.finish
+            docker_linker unikraft kraftkit.sh/base:latest x86_64-linux-gnu-gcc-12
+            target="${targets[10]}"
+            time cargo s $target --config "target.${target}.linker = './unikraft'"   --config "target.${target}.rustflags = ['-Clink-arg=-lm']"
+          } &
 
-          # time waitfor ~/redox.finish
+          time waitfor ~/redox.finish
 
-          # for target in "${targets[@]:6:4}"; do
-          #     time cargo s "$target" &
-          # done
+          for target in "${targets[@]:6:4}"; do
+              time cargo s "$target" &
+          done
 
           wait
 
