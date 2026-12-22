@@ -39,7 +39,7 @@ embuild = { version = "*", features = ["espidf"], optional = true }
 serde_json = "*"
 
 [target.armv6k-nintendo-3ds.dependencies]
-ctru-rs = { path = "vendor/ctru-rs/ctru-rs", features = ["std-threads"] }
+ctru-rs = { git = "https://github.com/rust3ds/ctru-rs.git", features = ["std-threads"] }
 
 [patch."https://github.com/rust3ds/ctru-rs.git"]
 ctru-rs = { path = "vendor/ctru-rs/ctru-rs" }
