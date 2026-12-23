@@ -72,12 +72,14 @@ jobs:
 
             {
             docker run --rm --entrypoint sh devkitpro/devkitarm:latest -c '
-              echo "PATH=$PATH"
-              command -v arm-none-eabi-gcc || true
-              find /opt /usr -name arm-none-eabi-gcc -type f 2>/dev/null
+              ls -l /opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc
+              readlink -f /opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc
+              file /opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc
+              /opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc --version
             '
             docker run --rm --entrypoint sh devkitpro/devkitarm:latest -c '
-              find /opt -name libctru.a -type f 2>/dev/null
+              command -v arm-none-eabi-gcc
+              arm-none-eabi-gcc --version
             '
             exit
               docker_linker 3ds devkitpro/devkitarm:latest /opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc
