@@ -85,14 +85,16 @@ jobs:
                 target=armv6k-nintendo-3ds
                 set -x
 
-                cat >/tmp/test.c <<'EOF'
-                int main(void) { return 0; }
-                EOF
+                printf '%s\n' \
+                  'int main(void) { return 0; }' \
+                  > /tmp/test.c
 
                 arm-none-eabi-gcc -specs=3dsx.specs \
                   -mtune=mpcore -mfloat-abi=hard -mtp=soft \
+                  /tmp/test.c \
                   -L"$DEVKITPRO/libctru/lib" -lctru \
-                  /tmp/test.c -o /tmp/test.elf
+                  -o /tmp/test.elf
+
                   arm-none-eabi-ld --version
                   arm-none-eabi-readelf -h "$DEVKITPRO/libctru/lib/libctru.a"
 
