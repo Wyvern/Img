@@ -89,7 +89,7 @@ jobs:
                   'int main(void) { return 0; }' \
                   > /tmp/test.c
 
-                time cargo s $target --config "target.${target}.linker = 'arm-none-eabi-gcc'" --config "target.${target}.rustflags = ['-Clink-arg=-L$DEVKITPRO/libctru/lib', '-Clink-arg=-lctru','-Clink-arg=-march=armv6k','-Clink-arg=-mfpu=vfp']"
+                time cargo s $target --config "target.${target}.linker = 'arm-none-eabi-gcc'" --config "target.${target}.rustflags = ['-Clink-arg=-L$DEVKITPRO/libctru/lib', '-Clink-arg=-lctru']"
 
               )
             }
