@@ -32,6 +32,7 @@ jobs:
           uses: actions/checkout@v7
 
         - name: Ubuntu apt install
+          if: false
           run: |
             sudo apt update -q && sudo apt install gcc-arm-linux-gnueabi gcc-arm-linux-gnueabihf -qy >/dev/null &
 
@@ -83,7 +84,7 @@ jobs:
             #   time cargo s $target --config "target.${target}.linker = './3ds'" --config "target.${target}.rustflags = ['-Clink-arg=-L/opt/devkitpro/libctru/lib', '-Clink-arg=-lctru']"
             #   # ./3dsx target/$target/src/img.elf target/$target/src/img.3dsx
             # }
-            time cargo s armv7a-kmc-solid_asp3-eabihf
+
             for target in "${targets[@]}"; do
               time cargo s $target
             done
