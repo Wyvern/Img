@@ -662,7 +662,7 @@ linker = "csky-unknown-linux-gnuabiv2hf-gcc"
 
 [target.i686-uwp-windows-gnu]
 linker = "C:\\msys64\\mingw32\\bin\\gcc.exe"
-rustflags = ['-Clink-arg=-Wl,--verbose','-Clink-arg=-Wl,--trace','-Clink-arg=-Wl,--noinhibit-exec']
+rustflags = ["-Clink-arg=-Wl,--verbose","-Clink-arg=-Wl,--trace","-Clink-arg=-Wl,--noinhibit-exec"]
 [target.x86_64-uwp-windows-gnu]
 linker = "C:\\msys64\\mingw64\\bin\\gcc.exe"
 rustflags = ["-lgcc_eh"]
