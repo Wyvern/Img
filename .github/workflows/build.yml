@@ -84,7 +84,7 @@ jobs:
                 export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"
                 target=armv6k-nintendo-3ds
                 set -x
-                time cargo s $target --config "target.${target}.linker = 'arm-none-eabi-gcc'" --config "target.${target}.rustflags = ['-Clink-arg=-L$DEVKITPRO/libctru/lib', '-Clink-arg=-lctru','-Clink-arg=-Wl,--verbose','-Clink-arg=-Wl,--trace','-Clink-arg=-Wl,--noinhibit-exec']"
+                time cargo s $target --config "target.${target}.linker = 'arm-none-eabi-gcc'" --config "target.${target}.rustflags = ['-Clink-arg=-L$DEVKITPRO/libctru/lib', '-Clink-arg=-lctru','-Clink-arg=-Wl,--verbose','-Clink-arg=-Wl,--trace','-Clink-arg=-Wl,--noinhibit-exec','-Cforce-unwind-tables=no']"
 
               )
             }
