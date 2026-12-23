@@ -84,11 +84,18 @@ jobs:
                 export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"
                 target=armv6k-nintendo-3ds
                 set -x
-                LIB="$DEVKITPRO/libctru/lib/libctru.a"
 
-                ls -lh "$LIB"
-                arm-none-eabi-ar t "$LIB" | head
-                arm-none-eabi-nm -A -g "$LIB" | grep -E 'initSystem|__system_argc|__system_argv'
+                cat >/tmp/test.c <<'EOF'
+                int main(void) { return 0; }
+                EOF
+
+                arm-none-eabi-gcc -specs=3dsx.specs \
+                  -mtune=mpcore -mfloat-abi=hard -mtp=soft \
+                  -L"$DEVKITPRO/libctru/lib" -lctru \
+                  /tmp/test.c -o /tmp/test.elf
+                  arm-none-eabi-ld --version
+                  arm-none-eabi-readelf -h "$DEVKITPRO/libctru/lib/libctru.a"
+
                 exit
                 time cargo s $target --config "target.${target}.linker = 'arm-none-eabi-gcc'" --config "target.${target}.rustflags = ['-Clink-arg=-L$DEVKITPRO/libctru/lib', '-Clink-arg=-lctru','-Clink-arg=-Wl,--verbose','-Clink-arg=-Wl,--trace','-Clink-arg=-Wl,--noinhibit-exec']"
 
