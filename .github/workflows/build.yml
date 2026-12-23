@@ -31,6 +31,10 @@ jobs:
         - name: Checkout
           uses: actions/checkout@v7
 
+        - name: Ubuntu apt install
+          run: |
+            sudo apt update -q && sudo apt install gcc-arm-linux-gnueabi gcc-arm-linux-gnueabihf -qy >/dev/null &
+
         - name: GHCR Setup
           uses: ./.github/actions/ghcr
           with:
@@ -72,14 +76,14 @@ jobs:
             source .github/scripts/util.sh
             targets_from_env
 
-            {
-              docker_linker 3ds devkitpro/devkitarm:latest /opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc
-              # docker_linker 3dsx devkitpro/devkitarm:latest /opt/devkitpro/tools/bin/3dsxtool
-              target=armv6k-nintendo-3ds
-              time cargo s $target --config "target.${target}.linker = './3ds'" --config "target.${target}.rustflags = ['-Clink-arg=-L/opt/devkitpro/libctru/lib', '-Clink-arg=-lctru']"
-              # ./3dsx target/$target/src/img.elf target/$target/src/img.3dsx
-            }
-
+            # {
+            #   docker_linker 3ds devkitpro/devkitarm:latest /opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc
+            #   # docker_linker 3dsx devkitpro/devkitarm:latest /opt/devkitpro/tools/bin/3dsxtool
+            #   target=armv6k-nintendo-3ds
+            #   time cargo s $target --config "target.${target}.linker = './3ds'" --config "target.${target}.rustflags = ['-Clink-arg=-L/opt/devkitpro/libctru/lib', '-Clink-arg=-lctru']"
+            #   # ./3dsx target/$target/src/img.elf target/$target/src/img.3dsx
+            # }
+            time cargo s armv7a-kmc-solid_asp3-eabihf
             for target in "${targets[@]}"; do
               time cargo s $target
             done
