@@ -51,7 +51,7 @@ libc = "*"
 libc = "*"
 
 [target.'cfg(target_os = "espidf")'.dependencies]
-esp-idf-sys = "*"
+esp-idf-sys = { git = "https://github.com/esp-rs/esp-idf" }
 
 [target.'cfg(target_os = "hermit")'.dependencies]
 hermit = { git = "https://github.com/hermit-os/hermit-rs.git", branch = "main" }
