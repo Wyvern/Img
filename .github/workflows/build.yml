@@ -71,25 +71,25 @@ jobs:
             targets_from_env
 
             {
-              mkdir -p .devkitpro
-              docker run --rm -q \
-                -v "$PWD/.devkitpro:/tmp/devkitpro" \
-                --entrypoint /bin/bash \
-                devkitpro/devkitarm:latest \
-                -c 'cp -an /opt/devkitpro/. /tmp/devkitpro'
+              docker_linker 3ds devkitpro/devkitarm:latest arm-none-eabi-gcc
+              target=armv6k-nintendo-3ds
+              time cargo s $target --config "target.${target}.linker = './3ds'" --config "target.${target}.rustflags = ['-Clink-arg=-L$DEVKITPRO/libctru/lib', '-Clink-arg=-lctru']"
+              exit
+              # mkdir -p .devkitpro
+              # docker run --rm -q \
+              #   -v "$PWD/.devkitpro:/tmp/devkitpro" \
+              #   --entrypoint /bin/bash \
+              #   devkitpro/devkitarm:latest \
+              #   -c 'cp -an /opt/devkitpro/. /tmp/devkitpro'
               (
                 set +x
-                export DEVKITPRO="$PWD/.devkitpro"
-                export DEVKITARM="$DEVKITPRO/devkitARM"
-                export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"
+                # export DEVKITPRO="$PWD/.devkitpro"
+                # export DEVKITARM="$DEVKITPRO/devkitARM"
+                # export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"
                 target=armv6k-nintendo-3ds
                 set -x
 
-                printf '%s\n' \
-                  'int main(void) { return 0; }' \
-                  > /tmp/test.c
-
-                time cargo s $target --config "target.${target}.linker = 'arm-none-eabi-gcc'" --config "target.${target}.rustflags = ['-Clink-arg=-L$DEVKITPRO/libctru/lib', '-Clink-arg=-lctru']"
+                time cargo s $target --config "target.${target}.linker = './3ds'" --config "target.${target}.rustflags = ['-Clink-arg=-L$DEVKITPRO/libctru/lib', '-Clink-arg=-lctru']"
 
               )
             }
