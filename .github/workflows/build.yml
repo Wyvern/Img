@@ -123,7 +123,7 @@ jobs:
 
       - name: Ubuntu apt install
         run: |
-          sudo apt update && sudo apt install gcc-aarch64-linux-gnu gcc-arm-linux-gnueabihf -qy >/dev/null &
+          sudo apt update -q && sudo apt install gcc-aarch64-linux-gnu gcc-arm-linux-gnueabihf -qy >/dev/null &
 
       - name: GHCR Setup
         uses: ./.github/actions/ghcr
@@ -503,7 +503,7 @@ jobs:
 
       - name: Ubuntu apt update and install
         run: |
-          sudo apt update && sudo apt install gcc-sparc64-linux-gnu libc6-dev-sparc-sparc64-cross gcc-multilib-sparc64-linux-gnu gcc-powerpc64-linux-gnu -qy >/dev/null && touch ~/apt.finish &
+          sudo apt update -q && sudo apt install gcc-sparc64-linux-gnu libc6-dev-sparc-sparc64-cross gcc-multilib-sparc64-linux-gnu gcc-powerpc64-linux-gnu -qy >/dev/null && touch ~/apt.finish &
 
       - name: GHCR Setup
         uses: ./.github/actions/ghcr
@@ -707,7 +707,7 @@ jobs:
 
       - name: Ubuntu apt update and install
         run: |
-          sudo apt update && sudo apt install gcc-arm-linux-gnueabi gcc-arm-linux-gnueabihf -qy >/dev/null && touch ~/apt.finish &
+          sudo apt update -q && sudo apt install gcc-arm-linux-gnueabi gcc-arm-linux-gnueabihf -qy >/dev/null && touch ~/apt.finish &
 
       - name: RTEMS cache
         run: |
@@ -833,7 +833,7 @@ jobs:
     steps:
       - name: Ubuntu apt update and install
         run: |
-          sudo apt update && sudo apt install gcc-x86-64-linux-gnu gcc-x86-64-linux-gnux32 gcc-riscv64-linux-gnu gcc-s390x-linux-gnu gcc-powerpc-linux-gnu gcc-powerpc64le-linux-gnu gcc-loongarch64-linux-gnu -qy >/dev/null && touch ~/apt.finish &
+          sudo apt update -q && sudo apt install gcc-x86-64-linux-gnu gcc-x86-64-linux-gnux32 gcc-riscv64-linux-gnu gcc-s390x-linux-gnu gcc-powerpc-linux-gnu gcc-powerpc64le-linux-gnu gcc-loongarch64-linux-gnu -qy >/dev/null && touch ~/apt.finish &
 
       - name: Checkout
         uses: actions/checkout@v7
@@ -885,7 +885,7 @@ jobs:
     steps:
       - name: Ubuntu apt update and install
         run: |
-           sudo apt update && sudo apt install gcc-mips64-linux-gnuabi64 gcc-mips64el-linux-gnuabi64 gcc-mipsisa64r6el-linux-gnuabi64 gcc-mipsisa64r6-linux-gnuabi64 gcc-mipsisa32r6el-linux-gnu gcc-mipsisa32r6-linux-gnu gcc-mips-linux-gnu gcc-mipsel-linux-gnu -qy >/dev/null && touch ~/apt.finish &
+           sudo apt update -q && sudo apt install gcc-mips64-linux-gnuabi64 gcc-mips64el-linux-gnuabi64 gcc-mipsisa64r6el-linux-gnuabi64 gcc-mipsisa64r6-linux-gnuabi64 gcc-mipsisa32r6el-linux-gnu gcc-mipsisa32r6-linux-gnu gcc-mips-linux-gnu gcc-mipsel-linux-gnu -qy >/dev/null && touch ~/apt.finish &
 
       - name: Checkout
         uses: actions/checkout@v7
@@ -1821,7 +1821,7 @@ jobs:
 
       - name: Ubuntu apt update and install
         run: |
-            sudo apt update && sudo apt install gcc-i686-linux-gnu gcc-mingw-w64 gcc-mingw-w64-i686 >/dev/null && touch ~/apt.finish &
+            sudo apt update -q && sudo apt install gcc-i686-linux-gnu gcc-mingw-w64 gcc-mingw-w64-i686 >/dev/null && touch ~/apt.finish &
 
       - name: WALI cache
         run: |
