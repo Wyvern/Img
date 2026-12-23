@@ -223,7 +223,6 @@ pub fn terminal_input(o: &mut io::StdoutLock) -> Mode {
                 unix,
                 not(any(
                     target_os = "espidf",
-                    target_os = "nuttx",
                     target_os = "vita",
                     target_os = "rtems",
                     target_os = "horizon"
