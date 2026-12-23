@@ -71,19 +71,19 @@ jobs:
             targets_from_env
 
             {
-              docker_linker 3ds devkitpro/devkitarm:latest "$DEVKITARM/bin/arm-none-eabi-gcc"
+              # docker_linker 3ds devkitpro/devkitarm:latest arm-none-eabi-gcc
 
-              # mkdir -p .devkitpro
-              # docker run --rm -q \
-              #   -v "$PWD/.devkitpro:/tmp/devkitpro" \
-              #   --entrypoint /bin/bash \
-              #   devkitpro/devkitarm:latest \
-              #   -c 'cp -an /opt/devkitpro/. /tmp/devkitpro'
+              mkdir -p .devkitpro
+              docker run --rm -q \
+                -v "$PWD/.devkitpro:/tmp/devkitpro" \
+                --entrypoint /bin/bash \
+                devkitpro/devkitarm:latest \
+                -c 'cp -an /opt/devkitpro/. /tmp/devkitpro'
               (
                 set +x
-                # export DEVKITPRO="$PWD/.devkitpro"
-                # export DEVKITARM="$DEVKITPRO/devkitARM"
-                # export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"
+                export DEVKITPRO="$PWD/.devkitpro"
+                export DEVKITARM="$DEVKITPRO/devkitARM"
+                export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"
                 target=armv6k-nintendo-3ds
                 set -x
 
@@ -92,7 +92,7 @@ jobs:
                 # [ -n "$file" ] && perl -pi -e \
                 #     's/(?<!::)\b__errno\(\)/libc::__errno()/g' "$file"
 
-                time cargo s $target --config "target.$target.linker='./3ds'"
+                time cargo s $target --config "target.$target.linker='arm-none-eabi-gcc'"
               )
             }
 
