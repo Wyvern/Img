@@ -72,6 +72,12 @@ jobs:
 
             {
               docker_linker 3ds devkitpro/devkitarm:latest /opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc
+              docker run --rm --entrypoint /bin/bash devkitpro/devkitarm:latest -c '
+                echo "DEVKITPRO=$DEVKITPRO"
+                echo "DEVKITARM=$DEVKITARM"
+                find /opt/devkitpro -name arm-none-eabi-gcc -type f
+              '
+              exit
               # mkdir -p .devkitpro
               # docker run --rm -q \
               #   -v "$PWD/.devkitpro:/tmp/devkitpro" \
