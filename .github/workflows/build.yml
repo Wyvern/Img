@@ -42,6 +42,7 @@ jobs:
           #   zig: true
 
         - name: Cache cargo-3ds
+          if: false
           uses: actions/cache@v6
           with:
             path: ~/.cargo/bin/cargo-3ds
@@ -49,6 +50,7 @@ jobs:
             restore-keys: ${{ runner.os }}-3ds
 
         - name: Install cargo-3ds
+          if: false
           run: |
             if [ ! -f ~/.cargo/bin/cargo-3ds ]; then
               cargo install --locked --git https://github.com/rust3ds/cargo-3ds -q
@@ -72,8 +74,10 @@ jobs:
 
             {
               docker_linker 3ds devkitpro/devkitarm:latest /opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc
+              docker_linker 3dsx devkitpro/devkitarm:latest /opt/devkitpro/tools/bin/3dsxtool
               target=armv6k-nintendo-3ds
               time cargo s $target --config "target.${target}.linker = './3ds'" --config "target.${target}.rustflags = ['-Clink-arg=-L/opt/devkitpro/libctru/lib', '-Clink-arg=-lctru']"
+              # ./3dsx target/$target/src/img.elf target/$target/src/img.3dsx
             }
 
             for target in "${targets[@]}"; do
