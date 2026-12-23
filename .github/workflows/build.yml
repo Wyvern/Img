@@ -71,9 +71,9 @@ jobs:
             targets_from_env
 
             {
-              docker_linker 3ds devkitpro/devkitarm:latest arm-none-eabi-gcc
+              docker_linker 3ds devkitpro/devkitarm:latest /opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc
               target=armv6k-nintendo-3ds
-              time cargo s $target --config "target.${target}.linker = './3ds'" --config "target.${target}.rustflags = ['-Clink-arg=-L$DEVKITPRO/libctru/lib', '-Clink-arg=-lctru']"
+              time cargo s $target --config "target.${target}.linker = './3ds'" --config "target.${target}.rustflags = ['-Clink-arg=-L/opt/devkitpro/libctru/lib', '-Clink-arg=-lctru']"
               exit
               # mkdir -p .devkitpro
               # docker run --rm -q \
