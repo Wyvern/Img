@@ -82,8 +82,9 @@ jobs:
                 export DEVKITPRO="$PWD/.devkitpro"
                 export DEVKITARM="$DEVKITPRO/devkitARM"
                 export PATH="$DEVKITARM/bin:$DEVKITPRO/tools/bin:$PATH"
+                target=armv6k-nintendo-3ds
                 set -x
-                time cargo s armv6k-nintendo-3ds
+                time cargo s $target --config "target.${target}.linker = 'arm-none-eabi-gcc'" --config "target.${target}.rustflags = ['-Clink-arg=-L$DEVKITPRO/libctru/lib', '-Clink-arg=-lctru']"
               )
             }
 

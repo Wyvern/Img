@@ -721,7 +721,3 @@ rustflags = ["-Clink-arg=-lbcryptprimitives","-Clink-arg=-lunwind"]
 
 [target.armv7-rtems-eabihf]
 linker = "rte/arm-rtems6-gcc"
-
-[target.armv6k-nintendo-3ds]
-linker = "arm-none-eabi-gcc"
-rustflags = ["-Clink-arg=-lctru","-Clink-args=-L./.devkitpro/libctru/lib"]
