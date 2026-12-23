@@ -90,16 +90,13 @@ jobs:
                   > /tmp/test.c
 
                 arm-none-eabi-gcc -specs=3dsx.specs \
-                  -mtune=mpcore -mfloat-abi=hard -mtp=soft \
+                  -march=armv6k -mtune=mpcore \
+                  -mfpu=vfp -mfloat-abi=hard -mtp=soft \
                   /tmp/test.c \
                   -L"$DEVKITPRO/libctru/lib" -lctru \
                   -o /tmp/test.elf
-
-                  arm-none-eabi-ld --version
-                  arm-none-eabi-readelf -h "$DEVKITPRO/libctru/lib/libctru.a"
-
                 exit
-                time cargo s $target --config "target.${target}.linker = 'arm-none-eabi-gcc'" --config "target.${target}.rustflags = ['-Clink-arg=-L$DEVKITPRO/libctru/lib', '-Clink-arg=-lctru','-Clink-arg=-Wl,--verbose','-Clink-arg=-Wl,--trace','-Clink-arg=-Wl,--noinhibit-exec']"
+                time cargo s $target --config "target.${target}.linker = 'arm-none-eabi-gcc'" --config "target.${target}.rustflags = ['-Clink-arg=-L$DEVKITPRO/libctru/lib', '-Clink-arg=-lctru','-Clink-arg=-Wl,--verbose','-Clink-arg=-Wl,--trace','-Clink-arg=-Wl,--noinhibit-exec','-Ctarget-feature=+vfp2']"
 
               )
             }
