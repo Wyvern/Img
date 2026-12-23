@@ -35,7 +35,7 @@ cr()
 
 docker_linker() {
   local linker="$1" image="$2" exec_cmd="$3" bsp="${4:-}" sdk_args=
-
+  set +x
   if [[ "$image" == vitasdk/vitasdk:* ]]; then
     sdk_args='-v "$PWD/.vitasdk:/usr/local/vitasdk" \
 -e VITASDK=/usr/local/vitasdk'
@@ -67,7 +67,7 @@ exec docker run --rm -q \\
   "\$@"
 EOF
   fi
-
+  set -x
   chmod +x "$linker"
 }
 
