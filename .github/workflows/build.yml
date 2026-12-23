@@ -71,7 +71,7 @@ jobs:
             targets_from_env
 
             {
-              docker_linker 3ds devkitpro/devkitarm:latest arm-none-eabi-gcc
+              docker_linker 3ds devkitpro/devkitarm:latest /opt/devkitpro/devkitARM/bin/arm-none-eabi-gcc
               # mkdir -p .devkitpro
               # docker run --rm -q \
               #   -v "$PWD/.devkitpro:/tmp/devkitpro" \
