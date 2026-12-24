@@ -190,7 +190,7 @@ rustflags = [
   "-Cstrip=symbols",
   "-Ccollapse-macro-debuginfo=y",
   # "-Cpanic=immediate-abort",
-  "-Cembed-metadata=no",
+  # "-Cembed-metadata=no",
 
   "-Zunstable-options",
   # "-Zexport-executable-symbols",
