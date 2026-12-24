@@ -9,17 +9,12 @@ fn main() {
     println!("cargo::rerun-if-changed={input}");
 
     let target_os = std::env::var("CARGO_CFG_TARGET_OS");
-    let target_env = std::env::var("CARGO_CFG_TARGET_ENV");
     let target_family = std::env::var("CARGO_CFG_TARGET_FAMILY");
-
-    if matches!(target_env.as_deref(), Ok("musl")) {
-        println!("cargo::rustc-link-lib=m");
-    }
 
     println!("cargo::rustc-check-cfg=cfg(embedded_unix)");
     let embed_unix = matches!(
         target_os.as_deref(),
-        Ok("espidf") | Ok("nuttx") | Ok("tvos") | Ok("watchos")
+        Ok("espidf") | Ok("nuttx") | Ok("tvos") | Ok("watchos") | Ok("vxworks")
     );
     if embed_unix {
         println!("cargo::rustc-cfg=embedded_unix")

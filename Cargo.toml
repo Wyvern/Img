@@ -3,6 +3,16 @@ name = "img"
 version = "1.0.0"
 edition = "2024"
 
+[package.metadata.vita]
+title_id = "IMG000001"
+title_name = "Img"
+
+[features]
+default = []
+color = []
+download = []
+espidf = ["dep:embuild"]
+
 [[example]]
 name = "color"
 path = "src/color.rs"
@@ -12,11 +22,12 @@ test = false
 [dependencies]
 alphanumeric-sort = "*"
 argh = "*"
-base64-turbo = "*"
+base64 = "*"
 cbor4ii = { version = "*", features = ["serde1", "use_std"] }
 dom_query = { version = "*", default-features = false }
 fastrand = "*"
 percent-encoding = "*"
+rayon = "*"
 serde_json = "*"
 
 [dev-dependencies]
@@ -27,23 +38,20 @@ cbor4ii = { version = "*", features = ["serde1", "use_std"] }
 embuild = { version = "*", features = ["espidf"], optional = true }
 serde_json = "*"
 
-[target.'cfg(all(unix, not(any(target_os = "espidf", target_os = "nuttx",target_os = "tvos", target_os = "watchos"))))'.dependencies]
+[target.'cfg(all(unix, not(any(target_os = "espidf"))))'.dependencies]
+libc = "*"
+
+[target.'cfg(all(unix, not(any(target_os = "espidf"))))'.build-dependencies]
+libc = "*"
+
+[target.'cfg(all(unix, not(any(target_os = "espidf", target_os = "nuttx", target_os = "tvos", target_os = "watchos", target_os="vxworks"))))'.dependencies]
 file-format = "*"
 
-[target.'cfg(all(unix, not(any(target_os = "espidf",target_os="nuttx"))))'.dependencies]
-libc = "*"
-
-[target.'cfg(all(unix, not(any(target_os = "espidf",target_os="nuttx"))))'.build-dependencies]
-libc = "*"
-
 [target.'cfg(target_os = "espidf")'.dependencies]
-esp-idf-sys = "*"
+esp-idf-sys = { git = "https://github.com/esp-rs/esp-idf" }
 
 [target.'cfg(target_os = "hermit")'.dependencies]
 hermit = { git = "https://github.com/hermit-os/hermit-rs.git", branch = "main" }
 
-[features]
-default = []
-color = []
-download = []
-espidf = ["dep:embuild"]
+[target.'cfg(target_os = "vexos")'.dependencies]
+vex-sdk-jumptable = "*"
