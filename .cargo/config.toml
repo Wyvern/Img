@@ -48,8 +48,7 @@ rpath = true
 debug = false
 strip = true
 opt-level = "s"
-# trim-paths = "all"
-# hint-mostly-unused = true
+trim-paths = "all"
 
 [profile.dev.package."*"]
 # rustflags = ["-Cprefer-dynamic"]
@@ -64,8 +63,7 @@ inherits = "dev"
 [profile.release]
 # rustflags = ["-Cprefer-dynamic"]
 rpath = true
-# trim-paths = "all"
-# hint-mostly-unused = true
+trim-paths = "all"
 
 [profile.release.build-override]
 # rustflags = ["-Cprefer-dynamic"]
