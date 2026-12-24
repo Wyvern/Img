@@ -30,7 +30,7 @@ waitfor() {
 
 cr()
 {
-  cross build -q --profile src -Zbuild-std=std,proc_macro,panic_abort --target "$@" >/dev/null
+  cross build -q --profile lto --target "$@" >/dev/null
 }
 
 docker_linker() {

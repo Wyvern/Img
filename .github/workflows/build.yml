@@ -89,13 +89,13 @@ jobs:
           targets_from_env
 
           for target in "${targets[@]:0:3}"; do
-            time cargo s $target &
+            time cargo l $target &
           done
 
           {
             time waitfor ~/ndk.finish
             for target in "${targets[@]:3:6}"; do
-              time cargo s $target &
+              time cargo l $target &
             done
             wait
           } &
@@ -183,7 +183,7 @@ jobs:
     runs-on: ubuntu-26.04
 
     env:
-      openwrt: "25.12.6"
+      openwrt: "25.12.7"
       aarch64be: "2026.08-1"
       hexagon: "22.1.8"
       riscv32: "20261007"
@@ -612,7 +612,7 @@ jobs:
     runs-on: ubuntu-26.04-arm
 
     env:
-      FREEBSD: "15.1"
+      FREEBSD: "15.2"
       OPENBSD: "8.0"
       NETBSD: "11.1"
       DFLY: "6.4.2"
