@@ -216,7 +216,7 @@ rustflags = [
   "-Zstaticlib-prefer-dynamic",
   "-Znext-solver=globally",
   # "-Zpanic-in-drop=abort",
-  "-Zuse-sync-unwind",
+  # "-Zuse-sync-unwind",
   "-Zgraphviz-dark-mode",
   "-Zshell-argfiles",
   "-Zchecksum-hash-algorithm=blake3",
