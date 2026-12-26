@@ -1810,7 +1810,7 @@ jobs:
 
       - name: Ubuntu apt update and install
         run: |
-            sudo apt update -q && sudo apt install gcc-i686-linux-gnu gcc-mingw-w64 gcc-mingw-w64-i686 >/dev/null && touch ~/apt.finish &
+            sudo apt update -q && sudo apt install gcc-i686-linux-gnu gcc-mingw-w64 gcc-mingw-w64-i686 -qy >/dev/null && touch ~/apt.finish &
 
       - name: WALI cache
         run: |
