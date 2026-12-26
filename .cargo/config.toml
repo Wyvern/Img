@@ -192,7 +192,7 @@ rustflags = [
 #   # "-Cpanic=immediate-abort",
 #   # "-Cembed-metadata=no",
 #
-#   "-Zunstable-options",
+  "-Zunstable-options",
 #   # "-Zexport-executable-symbols",
 #   "-Zno-profiler-runtime",
 #   "-Zlocation-detail=none",
